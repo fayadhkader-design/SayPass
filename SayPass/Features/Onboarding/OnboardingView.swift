@@ -423,6 +423,7 @@ public struct OnboardingView: View {
                     .font(.body)
                     .foregroundStyle(SayPassTheme.textSecondary)
                     .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Rectangle()
@@ -461,6 +462,7 @@ public struct OnboardingView: View {
                     Text("Not one tap-flashcard quiz. Your actual voice, every morning.")
                         .font(.footnote)
                         .foregroundStyle(SayPassTheme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 4)
             }
@@ -756,14 +758,23 @@ public struct OnboardingView: View {
 
     private var bottomActionArea: some View {
         VStack(spacing: 10) {
-            Button(primaryCTALabel) {
-                goNext()
-            }
-            .buttonStyle(
-                SayPassPrimaryButtonStyle(
-                    fill: (step == 4 && warmUpUnlocked) ? SayPassTheme.sage : SayPassTheme.accent
+            if step == 4 && !warmUpUnlocked {
+                Button("Skip warm-up for now") {
+                    goNext()
+                }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(SayPassTheme.textTertiary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+            } else {
+                Button(primaryCTALabel) {
+                    goNext()
+                }
+                .buttonStyle(
+                    SayPassPrimaryButtonStyle(
+                        fill: (step == 4 && warmUpUnlocked) ? SayPassTheme.sage : SayPassTheme.accent
+                    )
                 )
-            )
+            }
         }
     }
 
