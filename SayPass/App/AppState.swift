@@ -41,8 +41,39 @@ public final class AppState {
         self.notificationService.onDeepLink = { [weak self] url in
             self?.handleDeepLink(url)
         }
+        #if DEBUG
+        applyDebugLaunchArgumentsIfPresent()
+        #endif
         syncPromptMetadataToShield()
     }
+
+    #if DEBUG
+    private func applyDebugLaunchArgumentsIfPresent() {
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-ui-reset-onboarding") {
+            preferences.hasCompletedOnboarding = false
+        }
+        if args.contains("-ui-skip-onboarding") {
+            preferences.hasCompletedOnboarding = true
+        }
+        if args.contains("-ui-light") {
+            preferences.appearance = .light
+        } else if args.contains("-ui-dark") {
+            preferences.appearance = .dark
+        }
+        if args.contains("-ui-tab-circle") {
+            selectedTab = .circle
+        } else if args.contains("-ui-tab-shield") {
+            selectedTab = .shield
+        } else if args.contains("-ui-tab-today") {
+            selectedTab = .today
+        }
+        if args.contains("-ui-open-studio") {
+            preferences.hasCompletedOnboarding = true
+            showSpeakingStudio = true
+        }
+    }
+    #endif
 
     public var todayISO: String {
         SayPassCalendar.isoDayString()

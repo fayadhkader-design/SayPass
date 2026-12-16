@@ -74,7 +74,11 @@ public final class ShieldService {
     public func refreshState() {
         authorizationStatus = AuthorizationCenter.shared.authorizationStatus
         isShieldEngaged = SayPassShieldStateStore.isShieldEngaged
-        isScheduleActive = activityCenter.activities.contains(.saypassMorningLock)
+        #if targetEnvironment(simulator)
+        isScheduleActive = config.isMorningLockEnabled
+        #else
+        isScheduleActive = isAuthorized && activityCenter.activities.contains(.saypassMorningLock)
+        #endif
 
         let today = SayPassCalendar.isoDayString()
         if config.isMorningLockEnabled && config.statusForDateISO(today) == .locked && !isShieldEngaged {
