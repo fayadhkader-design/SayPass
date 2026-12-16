@@ -1,0 +1,171 @@
+name: SayPass
+options:
+  bundleIdPrefix: com.fayadhkader
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "26.6"
+  createIntermediateGroups: true
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  SayPass:
+    type: application
+    platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    sources:
+      - path: Shared
+      - path: SharedShield
+      - path: SayPass
+        excludes:
+          - Resources/Info.plist
+          - Resources/SayPass.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID)"
+        INFOPLIST_FILE: SayPass/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SayPass/Resources/SayPass.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: SayPassWidgets
+        embed: true
+      - target: SayPassMonitor
+        embed: true
+      - target: SayPassShieldConfig
+        embed: true
+      - target: SayPassShieldAction
+        embed: true
+
+  SayPassWidgets:
+    type: app-extension
+    platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    sources:
+      - path: Shared
+      - path: SayPassWidgets
+        excludes:
+          - Info.plist
+          - SayPassWidgets.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID).widgets"
+        INFOPLIST_FILE: SayPassWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SayPassWidgets/SayPassWidgets.entitlements
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  SayPassMonitor:
+    type: app-extension
+    platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    sources:
+      - path: Shared/AppConstants.swift
+      - path: Shared/SayPassModels.swift
+      - path: SharedShield
+      - path: SayPassMonitor
+        excludes:
+          - Info.plist
+          - SayPassMonitor.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID).monitor"
+        INFOPLIST_FILE: SayPassMonitor/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SayPassMonitor/SayPassMonitor.entitlements
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  SayPassShieldConfig:
+    type: app-extension
+    platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    sources:
+      - path: Shared/AppConstants.swift
+      - path: Shared/SayPassModels.swift
+      - path: SharedShield
+      - path: SayPassShieldConfig
+        excludes:
+          - Info.plist
+          - SayPassShieldConfig.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID).shield-config"
+        INFOPLIST_FILE: SayPassShieldConfig/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SayPassShieldConfig/SayPassShieldConfig.entitlements
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  SayPassShieldAction:
+    type: app-extension
+    platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    sources:
+      - path: Shared/AppConstants.swift
+      - path: Shared/SayPassModels.swift
+      - path: SharedShield
+      - path: SayPassShieldAction
+        excludes:
+          - Info.plist
+          - SayPassShieldAction.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID).shield-action"
+        INFOPLIST_FILE: SayPassShieldAction/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SayPassShieldAction/SayPassShieldAction.entitlements
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  SayPassTests:
+    type: bundle.unit-test
+    platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    sources:
+      - path: SayPassTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID).tests"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/SayPass.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SayPass"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: SayPass
+
+schemes:
+  SayPass:
+    build:
+      targets:
+        SayPass: all
+        SayPassWidgets: all
+        SayPassMonitor: all
+        SayPassShieldConfig: all
+        SayPassShieldAction: all
+        SayPassTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SayPassTests
