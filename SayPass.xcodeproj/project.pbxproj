@@ -1,0 +1,1129 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		553DF366F1DDAF3C47123FB1 /* AppConstants.swift */ = {isa = PBXBuildFile; fileRef = C84C7FE805193B5ADA91FB2F /* AppConstants.swift */; };
+		F4393E46C360F574756A9C1E /* PromptLibrary.swift */ = {isa = PBXBuildFile; fileRef = 78A99A68315C772DC8F2858D /* PromptLibrary.swift */; };
+		535DE58FD4644D4E095E0B2A /* SayPassActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = 6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */; };
+		062F1D34A113C266DF95936B /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
+		8A4717FE35BD550DAA896D1C /* SayPassWidgetSnapshot.swift */ = {isa = PBXBuildFile; fileRef = 6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */; };
+		3F8A2C777FFD98367B0A61D6 /* SayPassShieldModels.swift */ = {isa = PBXBuildFile; fileRef = 30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */; };
+		54F3810797A9F244A7BE5E4D /* AppState.swift */ = {isa = PBXBuildFile; fileRef = 03AC70E92D69E299262A9ACA /* AppState.swift */; };
+		DB9BBBDE464D33B56C9595E9 /* RootTabView.swift */ = {isa = PBXBuildFile; fileRef = 968A93454E41F7D9957FD145 /* RootTabView.swift */; };
+		5C9EAC693E1B37361B71CEBA /* SayPassApp.swift */ = {isa = PBXBuildFile; fileRef = A4AE359AA4C50CA9E79567DA /* SayPassApp.swift */; };
+		7CF71C83809BDDA1049518AE /* SayPassTheme.swift */ = {isa = PBXBuildFile; fileRef = A0B8F7CA31F3BEB75B73787E /* SayPassTheme.swift */; };
+		72C81410E66E60A4A3DF13F4 /* SpeakingHeatmapView.swift */ = {isa = PBXBuildFile; fileRef = D6149CD304484F489F0F5500 /* SpeakingHeatmapView.swift */; };
+		5D7B2D1360EE72B5F3C0A666 /* StreakShareCardSheet.swift */ = {isa = PBXBuildFile; fileRef = 512200D96270312502CA91FD /* StreakShareCardSheet.swift */; };
+		4FACFD38104F2DA0A48B69E7 /* SwiftDataModels.swift */ = {isa = PBXBuildFile; fileRef = 8AF4E8FE341E5081BE43E3FA /* SwiftDataModels.swift */; };
+		C855F3BBAC4BBADFF9135B67 /* FriendCircleService.swift */ = {isa = PBXBuildFile; fileRef = E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */; };
+		30CAB286AFF82C720D58CA6F /* LiveActivityService.swift */ = {isa = PBXBuildFile; fileRef = 5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */; };
+		00B4C9BAFD6FB64BB3E18769 /* NotificationService.swift */ = {isa = PBXBuildFile; fileRef = 5A8B889DE22A019B8F42C01E /* NotificationService.swift */; };
+		A5B014B72176B25995885FFE /* ShieldService.swift */ = {isa = PBXBuildFile; fileRef = D9415F4B3DEB8083CFF5300C /* ShieldService.swift */; };
+		033948B5751C1EF693A6AA31 /* SpeechCaptureService.swift */ = {isa = PBXBuildFile; fileRef = CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */; };
+		9B7697BFDA8B4C455698B5FD /* SpeechEvaluationService.swift */ = {isa = PBXBuildFile; fileRef = 9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */; };
+		90A845457FF353BF24EA10AC /* CircleView.swift */ = {isa = PBXBuildFile; fileRef = 9F8D5D18C1B8177543946883 /* CircleView.swift */; };
+		C19A469B6ABDFD2FF9129130 /* OnboardingView.swift */ = {isa = PBXBuildFile; fileRef = 0CCBC809540F1298693798A1 /* OnboardingView.swift */; };
+		9E1194758F8A717C23CB61B9 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = C4C0D64FBA3EC591F3078B67 /* SettingsView.swift */; };
+		724C00972A661481EF61B1F9 /* ShieldView.swift */ = {isa = PBXBuildFile; fileRef = FC66144B8423FE639269D835 /* ShieldView.swift */; };
+		3965C4FFDAF78655489D3B38 /* SpeakingStudioView.swift */ = {isa = PBXBuildFile; fileRef = 6622ED6FB6D723AC81BA8718 /* SpeakingStudioView.swift */; };
+		5A7AA2C793C5D21B84928433 /* TodayView.swift */ = {isa = PBXBuildFile; fileRef = B2104BA87618D4E0FC92F70A /* TodayView.swift */; };
+		12AC233AB175A698E8220C18 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = F855FE1D55F37F8F7C868CBC /* Assets.xcassets */; };
+		C09B11364AA81FCD2B5626AB /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = 02F46C8BE4AAD096B13B7AF5 /* PrivacyInfo.xcprivacy */; };
+		7321FC1453BFB21CB38C7853 /* SayPassWidgets.appex */ = {isa = PBXBuildFile; fileRef = 39FBFA53BB7A26B2A59BED29 /* SayPassWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DB2041C1B08E624ADA27DC75 /* AppConstants.swift */ = {isa = PBXBuildFile; fileRef = C84C7FE805193B5ADA91FB2F /* AppConstants.swift */; };
+		43273F32636EB3F62DB375E2 /* PromptLibrary.swift */ = {isa = PBXBuildFile; fileRef = 78A99A68315C772DC8F2858D /* PromptLibrary.swift */; };
+		DDE951291B7754113029A788 /* SayPassActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = 6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */; };
+		75EEED760DAD45E6F8F5784A /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
+		91DFFC0168ABD89A4E539FF5 /* SayPassWidgetSnapshot.swift */ = {isa = PBXBuildFile; fileRef = 6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */; };
+		ED50D7D6709718DE2DFB7939 /* SayPassLiveActivity.swift */ = {isa = PBXBuildFile; fileRef = 3DC2DBB25B5DBF33972EFF60 /* SayPassLiveActivity.swift */; };
+		6090A9A75C71C72860DC8587 /* SayPassStatusWidget.swift */ = {isa = PBXBuildFile; fileRef = 6BF73D935985C9EC268728CE /* SayPassStatusWidget.swift */; };
+		80BF2B56EFF40AC48E0B991F /* SayPassWidgetsBundle.swift */ = {isa = PBXBuildFile; fileRef = 2C4AE75B9627381455D37F27 /* SayPassWidgetsBundle.swift */; };
+		B00EAEF96E20B770B947D891 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = A06D644F0091D4A0B8D32605 /* PrivacyInfo.xcprivacy */; };
+		ED6FD0A537E35A5CC4243FEC /* SayPassMonitor.appex */ = {isa = PBXBuildFile; fileRef = 808A45B236968DE3A1387F49 /* SayPassMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		64D7357A581FC7A411C76EF7 /* AppConstants.swift */ = {isa = PBXBuildFile; fileRef = C84C7FE805193B5ADA91FB2F /* AppConstants.swift */; };
+		855B5BC8A23E0FF406FA29DF /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
+		65A9406D28E8BA2E4D8B21FB /* SayPassShieldModels.swift */ = {isa = PBXBuildFile; fileRef = 30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */; };
+		94BF0AC4973E210048C538AE /* DeviceActivityMonitorExtension.swift */ = {isa = PBXBuildFile; fileRef = CB68E734063211E1A1CF7253 /* DeviceActivityMonitorExtension.swift */; };
+		2FFE837D4C55A177B517E7CA /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = C49EF6F2A1622DF4030941C3 /* PrivacyInfo.xcprivacy */; };
+		3A6EFE944B3035116133FDDA /* SayPassShieldConfig.appex */ = {isa = PBXBuildFile; fileRef = 3AB427190AD8A14E330D5558 /* SayPassShieldConfig.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		929A9454B6AB64E7E7EA6204 /* AppConstants.swift */ = {isa = PBXBuildFile; fileRef = C84C7FE805193B5ADA91FB2F /* AppConstants.swift */; };
+		78EDF9D7488053A3B71D7231 /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
+		C3E3A249F549E669B5F5971D /* SayPassShieldModels.swift */ = {isa = PBXBuildFile; fileRef = 30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */; };
+		1A8532F30983AFBC7110DF12 /* ShieldConfigurationExtension.swift */ = {isa = PBXBuildFile; fileRef = 5591D759FDC13C500A38A735 /* ShieldConfigurationExtension.swift */; };
+		88239F53C041370A964C9DDE /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = F9DC64A1F7FA47EA89F43D28 /* PrivacyInfo.xcprivacy */; };
+		1C03CE6C37395A75CA8BB78E /* SayPassShieldAction.appex */ = {isa = PBXBuildFile; fileRef = 5705D1B137A39B280FF23F97 /* SayPassShieldAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AB6CFFB6D6F72DDBF91C739B /* AppConstants.swift */ = {isa = PBXBuildFile; fileRef = C84C7FE805193B5ADA91FB2F /* AppConstants.swift */; };
+		20390B7357A9368DABC2186F /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
+		C1C6C0BCD1B3DD7496C9246F /* SayPassShieldModels.swift */ = {isa = PBXBuildFile; fileRef = 30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */; };
+		B609CDB4C42ADBB32141AA34 /* ShieldActionExtension.swift */ = {isa = PBXBuildFile; fileRef = 292390F0B0A1237B9191B3C4 /* ShieldActionExtension.swift */; };
+		5AEF2B0D2E78529C16D1BF11 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = 75EA754B7F6914705832B4DA /* PrivacyInfo.xcprivacy */; };
+		2E5B49F54C7378FCF2D7BCE1 /* SayPassTests.swift */ = {isa = PBXBuildFile; fileRef = C8E462E8F26CE49EC70B9021 /* SayPassTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DADF9EFC6ABF71CC649539B8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 243951A8A134EB8C33642AB3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 59A52A12AFBEDC8EFEA1065F;
+			remoteInfo = SayPassWidgets;
+		};
+		91FD6B5FD0A0F0506881B74D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 243951A8A134EB8C33642AB3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7612AA9B0F0A6D2A064BD7B7;
+			remoteInfo = SayPassMonitor;
+		};
+		591287CCC2EEE0AAB00BEA65 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 243951A8A134EB8C33642AB3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9125FF130DE4653343423AE0;
+			remoteInfo = SayPassShieldConfig;
+		};
+		2522F0735FC2B65136D729D7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 243951A8A134EB8C33642AB3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D6CA497EA9DE7171298B63A2;
+			remoteInfo = SayPassShieldAction;
+		};
+		AFF254FBD9781A73233F6489 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 243951A8A134EB8C33642AB3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E81EEA0E429A71948F3CED5C;
+			remoteInfo = SayPass;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		1DC6BED312E547163C987F9B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7321FC1453BFB21CB38C7853 /* SayPassWidgets.appex in Embed Foundation Extensions */,
+				ED6FD0A537E35A5CC4243FEC /* SayPassMonitor.appex in Embed Foundation Extensions */,
+				3A6EFE944B3035116133FDDA /* SayPassShieldConfig.appex in Embed Foundation Extensions */,
+				1C03CE6C37395A75CA8BB78E /* SayPassShieldAction.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		2FBAED0778F4427EB6D19A4E /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Base.xcconfig"; path = "Config/Base.xcconfig"; sourceTree = SOURCE_ROOT; };
+		21AEFD940B78C5B36E73E3FE /* Secrets.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Secrets.xcconfig.example"; path = "Config/Secrets.xcconfig.example"; sourceTree = SOURCE_ROOT; };
+		6D693E0FFF8AA9931D983AE7 /* DESIGN.md */ = {isa = PBXFileReference; lastKnownFileType = text; name = "DESIGN.md"; path = "DESIGN.md"; sourceTree = SOURCE_ROOT; };
+		877F13621333D579379F33E3 /* PRODUCT.md */ = {isa = PBXFileReference; lastKnownFileType = text; name = "PRODUCT.md"; path = "PRODUCT.md"; sourceTree = SOURCE_ROOT; };
+		03AC70E92D69E299262A9ACA /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppState.swift"; path = "SayPass/App/AppState.swift"; sourceTree = SOURCE_ROOT; };
+		968A93454E41F7D9957FD145 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RootTabView.swift"; path = "SayPass/App/RootTabView.swift"; sourceTree = SOURCE_ROOT; };
+		A4AE359AA4C50CA9E79567DA /* SayPassApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassApp.swift"; path = "SayPass/App/SayPassApp.swift"; sourceTree = SOURCE_ROOT; };
+		A0B8F7CA31F3BEB75B73787E /* SayPassTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassTheme.swift"; path = "SayPass/Core/DesignSystem/SayPassTheme.swift"; sourceTree = SOURCE_ROOT; };
+		D6149CD304484F489F0F5500 /* SpeakingHeatmapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeakingHeatmapView.swift"; path = "SayPass/Core/DesignSystem/SpeakingHeatmapView.swift"; sourceTree = SOURCE_ROOT; };
+		512200D96270312502CA91FD /* StreakShareCardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StreakShareCardSheet.swift"; path = "SayPass/Core/DesignSystem/StreakShareCardSheet.swift"; sourceTree = SOURCE_ROOT; };
+		8AF4E8FE341E5081BE43E3FA /* SwiftDataModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SwiftDataModels.swift"; path = "SayPass/Core/Persistence/SwiftDataModels.swift"; sourceTree = SOURCE_ROOT; };
+		E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FriendCircleService.swift"; path = "SayPass/Core/Services/FriendCircleService.swift"; sourceTree = SOURCE_ROOT; };
+		5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveActivityService.swift"; path = "SayPass/Core/Services/LiveActivityService.swift"; sourceTree = SOURCE_ROOT; };
+		5A8B889DE22A019B8F42C01E /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NotificationService.swift"; path = "SayPass/Core/Services/NotificationService.swift"; sourceTree = SOURCE_ROOT; };
+		D9415F4B3DEB8083CFF5300C /* ShieldService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShieldService.swift"; path = "SayPass/Core/Services/ShieldService.swift"; sourceTree = SOURCE_ROOT; };
+		CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechCaptureService.swift"; path = "SayPass/Core/Services/SpeechCaptureService.swift"; sourceTree = SOURCE_ROOT; };
+		9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechEvaluationService.swift"; path = "SayPass/Core/Services/SpeechEvaluationService.swift"; sourceTree = SOURCE_ROOT; };
+		9F8D5D18C1B8177543946883 /* CircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CircleView.swift"; path = "SayPass/Features/Circle/CircleView.swift"; sourceTree = SOURCE_ROOT; };
+		0CCBC809540F1298693798A1 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingView.swift"; path = "SayPass/Features/Onboarding/OnboardingView.swift"; sourceTree = SOURCE_ROOT; };
+		C4C0D64FBA3EC591F3078B67 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "SayPass/Features/Settings/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		FC66144B8423FE639269D835 /* ShieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShieldView.swift"; path = "SayPass/Features/Shield/ShieldView.swift"; sourceTree = SOURCE_ROOT; };
+		6622ED6FB6D723AC81BA8718 /* SpeakingStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeakingStudioView.swift"; path = "SayPass/Features/SpeakingStudio/SpeakingStudioView.swift"; sourceTree = SOURCE_ROOT; };
+		B2104BA87618D4E0FC92F70A /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TodayView.swift"; path = "SayPass/Features/Today/TodayView.swift"; sourceTree = SOURCE_ROOT; };
+		F855FE1D55F37F8F7C868CBC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "SayPass/Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		6BF99257BEA730EB1B5EB5FA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "SayPass/Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
+		02F46C8BE4AAD096B13B7AF5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "SayPass/Resources/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		F0D012C42F485FC3B0C3B791 /* SayPass.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "SayPass.entitlements"; path = "SayPass/Resources/SayPass.entitlements"; sourceTree = SOURCE_ROOT; };
+		CB68E734063211E1A1CF7253 /* DeviceActivityMonitorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DeviceActivityMonitorExtension.swift"; path = "SayPassMonitor/DeviceActivityMonitorExtension.swift"; sourceTree = SOURCE_ROOT; };
+		0C9D7A1E10EC339821B72425 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "SayPassMonitor/Info.plist"; sourceTree = SOURCE_ROOT; };
+		C49EF6F2A1622DF4030941C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "SayPassMonitor/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		AB60D64049C87DBEFBD671C7 /* SayPassMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "SayPassMonitor.entitlements"; path = "SayPassMonitor/SayPassMonitor.entitlements"; sourceTree = SOURCE_ROOT; };
+		A49CD844075009EE74B39C03 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "SayPassShieldAction/Info.plist"; sourceTree = SOURCE_ROOT; };
+		75EA754B7F6914705832B4DA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "SayPassShieldAction/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		0D7F8902AAE31E6D40ED330D /* SayPassShieldAction.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "SayPassShieldAction.entitlements"; path = "SayPassShieldAction/SayPassShieldAction.entitlements"; sourceTree = SOURCE_ROOT; };
+		292390F0B0A1237B9191B3C4 /* ShieldActionExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShieldActionExtension.swift"; path = "SayPassShieldAction/ShieldActionExtension.swift"; sourceTree = SOURCE_ROOT; };
+		0095A0150E90D23DED9578DA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "SayPassShieldConfig/Info.plist"; sourceTree = SOURCE_ROOT; };
+		F9DC64A1F7FA47EA89F43D28 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "SayPassShieldConfig/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		09E618C6FE899882EAB50FDC /* SayPassShieldConfig.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "SayPassShieldConfig.entitlements"; path = "SayPassShieldConfig/SayPassShieldConfig.entitlements"; sourceTree = SOURCE_ROOT; };
+		5591D759FDC13C500A38A735 /* ShieldConfigurationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShieldConfigurationExtension.swift"; path = "SayPassShieldConfig/ShieldConfigurationExtension.swift"; sourceTree = SOURCE_ROOT; };
+		C8E462E8F26CE49EC70B9021 /* SayPassTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassTests.swift"; path = "SayPassTests/SayPassTests.swift"; sourceTree = SOURCE_ROOT; };
+		BDABD9754DED0BFE96CECEEB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "SayPassWidgets/Info.plist"; sourceTree = SOURCE_ROOT; };
+		A06D644F0091D4A0B8D32605 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "SayPassWidgets/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		3DC2DBB25B5DBF33972EFF60 /* SayPassLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassLiveActivity.swift"; path = "SayPassWidgets/SayPassLiveActivity.swift"; sourceTree = SOURCE_ROOT; };
+		6BF73D935985C9EC268728CE /* SayPassStatusWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassStatusWidget.swift"; path = "SayPassWidgets/SayPassStatusWidget.swift"; sourceTree = SOURCE_ROOT; };
+		B493F1C3CD61522DA3B517C3 /* SayPassWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "SayPassWidgets.entitlements"; path = "SayPassWidgets/SayPassWidgets.entitlements"; sourceTree = SOURCE_ROOT; };
+		2C4AE75B9627381455D37F27 /* SayPassWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassWidgetsBundle.swift"; path = "SayPassWidgets/SayPassWidgetsBundle.swift"; sourceTree = SOURCE_ROOT; };
+		C84C7FE805193B5ADA91FB2F /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppConstants.swift"; path = "Shared/AppConstants.swift"; sourceTree = SOURCE_ROOT; };
+		78A99A68315C772DC8F2858D /* PromptLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PromptLibrary.swift"; path = "Shared/PromptLibrary.swift"; sourceTree = SOURCE_ROOT; };
+		6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassActivityAttributes.swift"; path = "Shared/SayPassActivityAttributes.swift"; sourceTree = SOURCE_ROOT; };
+		92891BEBD64B3299F257B5F5 /* SayPassModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassModels.swift"; path = "Shared/SayPassModels.swift"; sourceTree = SOURCE_ROOT; };
+		6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassWidgetSnapshot.swift"; path = "Shared/SayPassWidgetSnapshot.swift"; sourceTree = SOURCE_ROOT; };
+		30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassShieldModels.swift"; path = "SharedShield/SayPassShieldModels.swift"; sourceTree = SOURCE_ROOT; };
+		B4D5C4CF755002092CD2AC5D /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text; name = "project.yml"; path = "project.yml"; sourceTree = SOURCE_ROOT; };
+		F538CE77CFC6960F3183F9FB /* schema.sql */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.sql; name = "schema.sql"; path = "supabase/schema.sql"; sourceTree = SOURCE_ROOT; };
+		4F7AD66EF2DA789DCCDAD93F /* SayPass.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SayPass.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		39FBFA53BB7A26B2A59BED29 /* SayPassWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SayPassWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		808A45B236968DE3A1387F49 /* SayPassMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SayPassMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3AB427190AD8A14E330D5558 /* SayPassShieldConfig.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SayPassShieldConfig.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5705D1B137A39B280FF23F97 /* SayPassShieldAction.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SayPassShieldAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FEABF7EC5437C3DA6D0C9586 /* SayPassTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SayPassTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7E0A2D0D3E65FF1AA67A881C /* Frameworks (SayPass) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		58F9F64777B8A9DD2D8CED1A /* Frameworks (SayPassWidgets) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B71BB592A121118020021DD3 /* Frameworks (SayPassMonitor) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		603F335CA4AC2440460E8EBE /* Frameworks (SayPassShieldConfig) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D386D6B7B27C80335134C57D /* Frameworks (SayPassShieldAction) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BED47CBB55B0D4E70F81CA75 /* Frameworks (SayPassTests) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		9C3925A1C58D23473F08CCC0 /* ROOT */ = {
+			isa = PBXGroup;
+			children = (
+				5619E268CFFE28118C19FC6A /* Config */,
+				85ABE2C5C33D8456CBCDDD8E /* SayPass */,
+				9EE69611130BEA6971DFFA96 /* SayPassMonitor */,
+				E0BF1EA2B5C96293B96020BC /* SayPassShieldAction */,
+				6A798E277C21FDCB5ADBC645 /* SayPassShieldConfig */,
+				2390956E4EA0676D9FD90DEF /* SayPassTests */,
+				8F178AF8D139AA2842F2DDCE /* SayPassWidgets */,
+				44C7E229889FE9D1BB841A79 /* Shared */,
+				EE1DED1356C78D6FDE4B8221 /* SharedShield */,
+				3F991ECE9745F67E75B1D747 /* supabase */,
+				6D693E0FFF8AA9931D983AE7 /* DESIGN.md */,
+				877F13621333D579379F33E3 /* PRODUCT.md */,
+				B4D5C4CF755002092CD2AC5D /* project.yml */,
+				5151B46607EBC8890D8DFCC2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5619E268CFFE28118C19FC6A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				2FBAED0778F4427EB6D19A4E /* Base.xcconfig */,
+				21AEFD940B78C5B36E73E3FE /* Secrets.xcconfig.example */,
+			);
+			name = Config;
+			sourceTree = "<group>";
+		};
+		85ABE2C5C33D8456CBCDDD8E /* SayPass */ = {
+			isa = PBXGroup;
+			children = (
+				B37348D9FCA639722EE35319 /* App */,
+				76634DCE6AADA7EAAD716D17 /* Core */,
+				D0AB8191A982B26EFC2B6300 /* Features */,
+				04B1F2BD23570543C7B0534E /* Resources */,
+			);
+			name = SayPass;
+			sourceTree = "<group>";
+		};
+		B37348D9FCA639722EE35319 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				03AC70E92D69E299262A9ACA /* AppState.swift */,
+				968A93454E41F7D9957FD145 /* RootTabView.swift */,
+				A4AE359AA4C50CA9E79567DA /* SayPassApp.swift */,
+			);
+			name = App;
+			sourceTree = "<group>";
+		};
+		76634DCE6AADA7EAAD716D17 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				0F7B45E922B281991124A467 /* DesignSystem */,
+				2AC7ED5B1CE79A33D05229D3 /* Persistence */,
+				AF11ECD3055C80D85B19D76A /* Services */,
+			);
+			name = Core;
+			sourceTree = "<group>";
+		};
+		0F7B45E922B281991124A467 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				A0B8F7CA31F3BEB75B73787E /* SayPassTheme.swift */,
+				D6149CD304484F489F0F5500 /* SpeakingHeatmapView.swift */,
+				512200D96270312502CA91FD /* StreakShareCardSheet.swift */,
+			);
+			name = DesignSystem;
+			sourceTree = "<group>";
+		};
+		2AC7ED5B1CE79A33D05229D3 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				8AF4E8FE341E5081BE43E3FA /* SwiftDataModels.swift */,
+			);
+			name = Persistence;
+			sourceTree = "<group>";
+		};
+		AF11ECD3055C80D85B19D76A /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */,
+				5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */,
+				5A8B889DE22A019B8F42C01E /* NotificationService.swift */,
+				D9415F4B3DEB8083CFF5300C /* ShieldService.swift */,
+				CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */,
+				9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */,
+			);
+			name = Services;
+			sourceTree = "<group>";
+		};
+		D0AB8191A982B26EFC2B6300 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				3E71E2EE78EAE449E0E13E53 /* Circle */,
+				B43AA285FCB0767E5B725898 /* Onboarding */,
+				C12E42B2B1B3B8FFDCF5CBD2 /* Settings */,
+				7960DFB82386D81CE5D7C247 /* Shield */,
+				763B25888280029974F9F993 /* SpeakingStudio */,
+				E54CE132AD552B0EA340D73A /* Today */,
+			);
+			name = Features;
+			sourceTree = "<group>";
+		};
+		3E71E2EE78EAE449E0E13E53 /* Circle */ = {
+			isa = PBXGroup;
+			children = (
+				9F8D5D18C1B8177543946883 /* CircleView.swift */,
+			);
+			name = Circle;
+			sourceTree = "<group>";
+		};
+		B43AA285FCB0767E5B725898 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				0CCBC809540F1298693798A1 /* OnboardingView.swift */,
+			);
+			name = Onboarding;
+			sourceTree = "<group>";
+		};
+		C12E42B2B1B3B8FFDCF5CBD2 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				C4C0D64FBA3EC591F3078B67 /* SettingsView.swift */,
+			);
+			name = Settings;
+			sourceTree = "<group>";
+		};
+		7960DFB82386D81CE5D7C247 /* Shield */ = {
+			isa = PBXGroup;
+			children = (
+				FC66144B8423FE639269D835 /* ShieldView.swift */,
+			);
+			name = Shield;
+			sourceTree = "<group>";
+		};
+		763B25888280029974F9F993 /* SpeakingStudio */ = {
+			isa = PBXGroup;
+			children = (
+				6622ED6FB6D723AC81BA8718 /* SpeakingStudioView.swift */,
+			);
+			name = SpeakingStudio;
+			sourceTree = "<group>";
+		};
+		E54CE132AD552B0EA340D73A /* Today */ = {
+			isa = PBXGroup;
+			children = (
+				B2104BA87618D4E0FC92F70A /* TodayView.swift */,
+			);
+			name = Today;
+			sourceTree = "<group>";
+		};
+		04B1F2BD23570543C7B0534E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F855FE1D55F37F8F7C868CBC /* Assets.xcassets */,
+				6BF99257BEA730EB1B5EB5FA /* Info.plist */,
+				02F46C8BE4AAD096B13B7AF5 /* PrivacyInfo.xcprivacy */,
+				F0D012C42F485FC3B0C3B791 /* SayPass.entitlements */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		9EE69611130BEA6971DFFA96 /* SayPassMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				CB68E734063211E1A1CF7253 /* DeviceActivityMonitorExtension.swift */,
+				0C9D7A1E10EC339821B72425 /* Info.plist */,
+				C49EF6F2A1622DF4030941C3 /* PrivacyInfo.xcprivacy */,
+				AB60D64049C87DBEFBD671C7 /* SayPassMonitor.entitlements */,
+			);
+			name = SayPassMonitor;
+			sourceTree = "<group>";
+		};
+		E0BF1EA2B5C96293B96020BC /* SayPassShieldAction */ = {
+			isa = PBXGroup;
+			children = (
+				A49CD844075009EE74B39C03 /* Info.plist */,
+				75EA754B7F6914705832B4DA /* PrivacyInfo.xcprivacy */,
+				0D7F8902AAE31E6D40ED330D /* SayPassShieldAction.entitlements */,
+				292390F0B0A1237B9191B3C4 /* ShieldActionExtension.swift */,
+			);
+			name = SayPassShieldAction;
+			sourceTree = "<group>";
+		};
+		6A798E277C21FDCB5ADBC645 /* SayPassShieldConfig */ = {
+			isa = PBXGroup;
+			children = (
+				0095A0150E90D23DED9578DA /* Info.plist */,
+				F9DC64A1F7FA47EA89F43D28 /* PrivacyInfo.xcprivacy */,
+				09E618C6FE899882EAB50FDC /* SayPassShieldConfig.entitlements */,
+				5591D759FDC13C500A38A735 /* ShieldConfigurationExtension.swift */,
+			);
+			name = SayPassShieldConfig;
+			sourceTree = "<group>";
+		};
+		2390956E4EA0676D9FD90DEF /* SayPassTests */ = {
+			isa = PBXGroup;
+			children = (
+				C8E462E8F26CE49EC70B9021 /* SayPassTests.swift */,
+			);
+			name = SayPassTests;
+			sourceTree = "<group>";
+		};
+		8F178AF8D139AA2842F2DDCE /* SayPassWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				BDABD9754DED0BFE96CECEEB /* Info.plist */,
+				A06D644F0091D4A0B8D32605 /* PrivacyInfo.xcprivacy */,
+				3DC2DBB25B5DBF33972EFF60 /* SayPassLiveActivity.swift */,
+				6BF73D935985C9EC268728CE /* SayPassStatusWidget.swift */,
+				B493F1C3CD61522DA3B517C3 /* SayPassWidgets.entitlements */,
+				2C4AE75B9627381455D37F27 /* SayPassWidgetsBundle.swift */,
+			);
+			name = SayPassWidgets;
+			sourceTree = "<group>";
+		};
+		44C7E229889FE9D1BB841A79 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				C84C7FE805193B5ADA91FB2F /* AppConstants.swift */,
+				78A99A68315C772DC8F2858D /* PromptLibrary.swift */,
+				6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */,
+				92891BEBD64B3299F257B5F5 /* SayPassModels.swift */,
+				6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		EE1DED1356C78D6FDE4B8221 /* SharedShield */ = {
+			isa = PBXGroup;
+			children = (
+				30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */,
+			);
+			name = SharedShield;
+			sourceTree = "<group>";
+		};
+		3F991ECE9745F67E75B1D747 /* supabase */ = {
+			isa = PBXGroup;
+			children = (
+				F538CE77CFC6960F3183F9FB /* schema.sql */,
+			);
+			name = supabase;
+			sourceTree = "<group>";
+		};
+		5151B46607EBC8890D8DFCC2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4F7AD66EF2DA789DCCDAD93F /* SayPass.app */,
+				39FBFA53BB7A26B2A59BED29 /* SayPassWidgets.appex */,
+				808A45B236968DE3A1387F49 /* SayPassMonitor.appex */,
+				3AB427190AD8A14E330D5558 /* SayPassShieldConfig.appex */,
+				5705D1B137A39B280FF23F97 /* SayPassShieldAction.appex */,
+				FEABF7EC5437C3DA6D0C9586 /* SayPassTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E81EEA0E429A71948F3CED5C /* SayPass */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 54B53D57A3A6D338239CA967 /* Build configuration list for PBXNativeTarget "SayPass" */;
+			buildPhases = (
+				FBD77768F015752C732FC3B9 /* Sources */,
+				7E0A2D0D3E65FF1AA67A881C /* Frameworks */,
+				E3A94A0B60B89192AAC211F7 /* Resources */,
+				1DC6BED312E547163C987F9B /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A67208A8C7C9750B509817A /* PBXTargetDependency */,
+				3BBF3AD438458478E4CD2074 /* PBXTargetDependency */,
+				6F5DFC27B2B440CAF47272F0 /* PBXTargetDependency */,
+				1669A33FD8820C86189E4E6C /* PBXTargetDependency */,
+			);
+			name = SayPass;
+			productName = SayPass;
+			productReference = 4F7AD66EF2DA789DCCDAD93F /* SayPass.app */;
+			productType = "com.apple.product-type.application";
+		};
+		59A52A12AFBEDC8EFEA1065F /* SayPassWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 30F813E36AACFC77DA196D3E /* Build configuration list for PBXNativeTarget "SayPassWidgets" */;
+			buildPhases = (
+				732E4FC685F19DEA6DFD55B3 /* Sources */,
+				58F9F64777B8A9DD2D8CED1A /* Frameworks */,
+				8B2110BF41767233BE8A3F57 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SayPassWidgets;
+			productName = SayPassWidgets;
+			productReference = 39FBFA53BB7A26B2A59BED29 /* SayPassWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		7612AA9B0F0A6D2A064BD7B7 /* SayPassMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F24E478B87DA6CB84DF4FFF7 /* Build configuration list for PBXNativeTarget "SayPassMonitor" */;
+			buildPhases = (
+				00F40CE6EE15901D15BC1EFB /* Sources */,
+				B71BB592A121118020021DD3 /* Frameworks */,
+				A9227DD746CB608B4BB280C8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SayPassMonitor;
+			productName = SayPassMonitor;
+			productReference = 808A45B236968DE3A1387F49 /* SayPassMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9125FF130DE4653343423AE0 /* SayPassShieldConfig */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD0F2A1FACEF48C84CACA1B4 /* Build configuration list for PBXNativeTarget "SayPassShieldConfig" */;
+			buildPhases = (
+				8AEB5E7BCE7B4CC65D254A14 /* Sources */,
+				603F335CA4AC2440460E8EBE /* Frameworks */,
+				102DBF50152BA498C90CAFCE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SayPassShieldConfig;
+			productName = SayPassShieldConfig;
+			productReference = 3AB427190AD8A14E330D5558 /* SayPassShieldConfig.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D6CA497EA9DE7171298B63A2 /* SayPassShieldAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 78BD438118AF7AA215366721 /* Build configuration list for PBXNativeTarget "SayPassShieldAction" */;
+			buildPhases = (
+				41904354B9945746B1824F47 /* Sources */,
+				D386D6B7B27C80335134C57D /* Frameworks */,
+				9F0FA80E7822B5D83BAE3E0F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SayPassShieldAction;
+			productName = SayPassShieldAction;
+			productReference = 5705D1B137A39B280FF23F97 /* SayPassShieldAction.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		CC4B9847AD22EA5829273FC7 /* SayPassTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B7457DD3394D044299B5AC34 /* Build configuration list for PBXNativeTarget "SayPassTests" */;
+			buildPhases = (
+				BE4B18C2DCD290BC6AAF5402 /* Sources */,
+				BED47CBB55B0D4E70F81CA75 /* Frameworks */,
+				7F0F0E2A0C447E2D48EB2864 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				562F627CB52D0B0E7843BD32 /* PBXTargetDependency */,
+			);
+			name = SayPassTests;
+			productName = SayPassTests;
+			productReference = FEABF7EC5437C3DA6D0C9586 /* SayPassTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		243951A8A134EB8C33642AB3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					CC4B9847AD22EA5829273FC7 = {
+						TestTargetID = E81EEA0E429A71948F3CED5C;
+					};
+				};
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "SayPass" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 9C3925A1C58D23473F08CCC0;
+			productRefGroup = 5151B46607EBC8890D8DFCC2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E81EEA0E429A71948F3CED5C /* SayPass */,
+				59A52A12AFBEDC8EFEA1065F /* SayPassWidgets */,
+				7612AA9B0F0A6D2A064BD7B7 /* SayPassMonitor */,
+				9125FF130DE4653343423AE0 /* SayPassShieldConfig */,
+				D6CA497EA9DE7171298B63A2 /* SayPassShieldAction */,
+				CC4B9847AD22EA5829273FC7 /* SayPassTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E3A94A0B60B89192AAC211F7 /* Resources (SayPass) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12AC233AB175A698E8220C18,
+				C09B11364AA81FCD2B5626AB,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8B2110BF41767233BE8A3F57 /* Resources (SayPassWidgets) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00EAEF96E20B770B947D891,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A9227DD746CB608B4BB280C8 /* Resources (SayPassMonitor) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FFE837D4C55A177B517E7CA,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		102DBF50152BA498C90CAFCE /* Resources (SayPassShieldConfig) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				88239F53C041370A964C9DDE,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9F0FA80E7822B5D83BAE3E0F /* Resources (SayPassShieldAction) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5AEF2B0D2E78529C16D1BF11,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7F0F0E2A0C447E2D48EB2864 /* Resources (SayPassTests) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FBD77768F015752C732FC3B9 /* Sources (SayPass) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				553DF366F1DDAF3C47123FB1,
+				F4393E46C360F574756A9C1E,
+				535DE58FD4644D4E095E0B2A,
+				062F1D34A113C266DF95936B,
+				8A4717FE35BD550DAA896D1C,
+				3F8A2C777FFD98367B0A61D6,
+				54F3810797A9F244A7BE5E4D,
+				DB9BBBDE464D33B56C9595E9,
+				5C9EAC693E1B37361B71CEBA,
+				7CF71C83809BDDA1049518AE,
+				72C81410E66E60A4A3DF13F4,
+				5D7B2D1360EE72B5F3C0A666,
+				4FACFD38104F2DA0A48B69E7,
+				C855F3BBAC4BBADFF9135B67,
+				30CAB286AFF82C720D58CA6F,
+				00B4C9BAFD6FB64BB3E18769,
+				A5B014B72176B25995885FFE,
+				033948B5751C1EF693A6AA31,
+				9B7697BFDA8B4C455698B5FD,
+				90A845457FF353BF24EA10AC,
+				C19A469B6ABDFD2FF9129130,
+				9E1194758F8A717C23CB61B9,
+				724C00972A661481EF61B1F9,
+				3965C4FFDAF78655489D3B38,
+				5A7AA2C793C5D21B84928433,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		732E4FC685F19DEA6DFD55B3 /* Sources (SayPassWidgets) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DB2041C1B08E624ADA27DC75,
+				43273F32636EB3F62DB375E2,
+				DDE951291B7754113029A788,
+				75EEED760DAD45E6F8F5784A,
+				91DFFC0168ABD89A4E539FF5,
+				ED50D7D6709718DE2DFB7939,
+				6090A9A75C71C72860DC8587,
+				80BF2B56EFF40AC48E0B991F,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00F40CE6EE15901D15BC1EFB /* Sources (SayPassMonitor) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				64D7357A581FC7A411C76EF7,
+				855B5BC8A23E0FF406FA29DF,
+				65A9406D28E8BA2E4D8B21FB,
+				94BF0AC4973E210048C538AE,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8AEB5E7BCE7B4CC65D254A14 /* Sources (SayPassShieldConfig) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				929A9454B6AB64E7E7EA6204,
+				78EDF9D7488053A3B71D7231,
+				C3E3A249F549E669B5F5971D,
+				1A8532F30983AFBC7110DF12,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		41904354B9945746B1824F47 /* Sources (SayPassShieldAction) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB6CFFB6D6F72DDBF91C739B,
+				20390B7357A9368DABC2186F,
+				C1C6C0BCD1B3DD7496C9246F,
+				B609CDB4C42ADBB32141AA34,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE4B18C2DCD290BC6AAF5402 /* Sources (SayPassTests) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2E5B49F54C7378FCF2D7BCE1,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0A67208A8C7C9750B509817A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 59A52A12AFBEDC8EFEA1065F /* SayPassWidgets */;
+			targetProxy = DADF9EFC6ABF71CC649539B8 /* PBXContainerItemProxy */;
+		};
+		3BBF3AD438458478E4CD2074 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7612AA9B0F0A6D2A064BD7B7 /* SayPassMonitor */;
+			targetProxy = 91FD6B5FD0A0F0506881B74D /* PBXContainerItemProxy */;
+		};
+		6F5DFC27B2B440CAF47272F0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9125FF130DE4653343423AE0 /* SayPassShieldConfig */;
+			targetProxy = 591287CCC2EEE0AAB00BEA65 /* PBXContainerItemProxy */;
+		};
+		1669A33FD8820C86189E4E6C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D6CA497EA9DE7171298B63A2 /* SayPassShieldAction */;
+			targetProxy = 2522F0735FC2B65136D729D7 /* PBXContainerItemProxy */;
+		};
+		562F627CB52D0B0E7843BD32 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E81EEA0E429A71948F3CED5C /* SayPass */;
+			targetProxy = AFF254FBD9781A73233F6489 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		855D4B0C75ECD556474FD8F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4E74312DBBD620AE1CB5D771 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		DBB124836A30870CA1216D27 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "SayPass/Resources/SayPass.entitlements";
+				INFOPLIST_FILE = "SayPass/Resources/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		9C6575B195C61CB8D02A4636 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "SayPass/Resources/SayPass.entitlements";
+				INFOPLIST_FILE = "SayPass/Resources/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		8D5781597CCE2AFE6F5B274D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassWidgets/SayPassWidgets.entitlements";
+				INFOPLIST_FILE = "SayPassWidgets/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		D21A0A4259BBE6F92B70C2BF /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassWidgets/SayPassWidgets.entitlements";
+				INFOPLIST_FILE = "SayPassWidgets/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		61FB4BF797D6390CBD08C2A5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassMonitor/SayPassMonitor.entitlements";
+				INFOPLIST_FILE = "SayPassMonitor/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		D6B35D1063CCBE2331305344 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassMonitor/SayPassMonitor.entitlements";
+				INFOPLIST_FILE = "SayPassMonitor/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		C245629D95A3291AAC49723E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassShieldConfig/SayPassShieldConfig.entitlements";
+				INFOPLIST_FILE = "SayPassShieldConfig/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).shield-config";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		ADD0282DAD7B7E13F08E4285 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassShieldConfig/SayPassShieldConfig.entitlements";
+				INFOPLIST_FILE = "SayPassShieldConfig/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).shield-config";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		69A9377C513D9553C5114E13 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassShieldAction/SayPassShieldAction.entitlements";
+				INFOPLIST_FILE = "SayPassShieldAction/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).shield-action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		0BB14635595CAA42117891AA /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "SayPassShieldAction/SayPassShieldAction.entitlements";
+				INFOPLIST_FILE = "SayPassShieldAction/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).shield-action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		2A2B6FCFE8D5D83A45CEA0E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SayPass.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SayPass";
+			};
+			name = Debug;
+		};
+		37105802CEEDCA55B867ABD7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2FBAED0778F4427EB6D19A4E /* Base.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SayPass.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SayPass";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "SayPass" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				855D4B0C75ECD556474FD8F5 /* Debug */,
+				4E74312DBBD620AE1CB5D771 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		54B53D57A3A6D338239CA967 /* Build configuration list for PBXNativeTarget "SayPass" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DBB124836A30870CA1216D27 /* Debug */,
+				9C6575B195C61CB8D02A4636 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		30F813E36AACFC77DA196D3E /* Build configuration list for PBXNativeTarget "SayPassWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8D5781597CCE2AFE6F5B274D /* Debug */,
+				D21A0A4259BBE6F92B70C2BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F24E478B87DA6CB84DF4FFF7 /* Build configuration list for PBXNativeTarget "SayPassMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				61FB4BF797D6390CBD08C2A5 /* Debug */,
+				D6B35D1063CCBE2331305344 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CD0F2A1FACEF48C84CACA1B4 /* Build configuration list for PBXNativeTarget "SayPassShieldConfig" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C245629D95A3291AAC49723E /* Debug */,
+				ADD0282DAD7B7E13F08E4285 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		78BD438118AF7AA215366721 /* Build configuration list for PBXNativeTarget "SayPassShieldAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69A9377C513D9553C5114E13 /* Debug */,
+				0BB14635595CAA42117891AA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B7457DD3394D044299B5AC34 /* Build configuration list for PBXNativeTarget "SayPassTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2A2B6FCFE8D5D83A45CEA0E7 /* Debug */,
+				37105802CEEDCA55B867ABD7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 243951A8A134EB8C33642AB3 /* Project object */;
+}
