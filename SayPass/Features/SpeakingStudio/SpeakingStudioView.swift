@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Immersive pitch-black OLED Speaking Studio where users complete their daily
-/// 20–45s spoken scenario prompt to unlock shielded apps.
+/// Immersive pitch-black OLED Speaking Studio with live PrecisionStudioDial stopwatch,
+/// reactive acoustic wave, live keyword-lighting hint chips, and unlock ceremony.
 public struct SpeakingStudioView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
@@ -18,6 +18,8 @@ public struct SpeakingStudioView: View {
     @State private var shareClipToCircle: Bool = false
     @State private var demoTask: Task<Void, Never>?
     @State private var isSimulatingDemo = false
+    @State private var didHapticTargetHit = false
+    @State private var litHintIDs: Set<String> = []
 
     private enum StudioPhase: Equatable {
         case ready
@@ -46,6 +48,10 @@ public struct SpeakingStudioView: View {
         elapsed >= targetSeconds
     }
 
+    private var primaryAppName: String {
+        appState.shieldService.config.simulatedBlockedAppNames.first ?? "Apps"
+    }
+
     public var body: some View {
         ZStack {
             SayPassTheme.studioCanvas
@@ -58,21 +64,20 @@ public struct SpeakingStudioView: View {
                     .padding(.bottom, 8)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 26) {
+                    VStack(spacing: 24) {
                         promptHeader
-
-                        if showHints && !prompt.vocabularyHints.isEmpty && phase != .result {
-                            hintsDrawer
-                        }
 
                         if phase == .result, let evaluation {
                             evaluationStage(evaluation)
                         } else {
                             acousticStage
+                            if showHints && !prompt.vocabularyHints.isEmpty {
+                                liveHintChips
+                            }
                         }
                     }
                     .padding(.horizontal, 22)
-                    .padding(.top, 12)
+                    .padding(.top, 8)
                     .padding(.bottom, 32)
                 }
 
@@ -86,7 +91,18 @@ public struct SpeakingStudioView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             appState.speechCapture.resetSession()
-            showHints = (prompt.tier == .beginner)
+            showHints = true
+            didHapticTargetHit = false
+            litHintIDs = []
+        }
+        .onChange(of: elapsed) { _, newValue in
+            if phase == .recording && newValue >= targetSeconds && !didHapticTargetHit {
+                didHapticTargetHit = true
+                SayPassHaptics.medium()
+            }
+        }
+        .onChange(of: appState.speechCapture.liveTranscript) { _, newTranscript in
+            updateLitHints(for: newTranscript)
         }
         .onDisappear {
             demoTask?.cancel()
@@ -142,146 +158,131 @@ public struct SpeakingStudioView: View {
         }
     }
 
-    // MARK: - Prompt & Hints
+    // MARK: - Prompt Header
 
     private var promptHeader: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(spacing: 8) {
             Text(prompt.title)
-                .font(SayPassType.editorialHero)
+                .font(SayPassType.editorialPrompt)
                 .foregroundStyle(SayPassTheme.studioInk)
+                .multilineTextAlignment(.center)
 
             Text(prompt.scenario)
-                .font(.body)
+                .font(.subheadline)
                 .foregroundStyle(SayPassTheme.studioSecondary)
-                .lineSpacing(4)
+                .multilineTextAlignment(.center)
+                .lineSpacing(3)
         }
+        .frame(maxWidth: .infinity)
     }
 
-    private var hintsDrawer: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(prompt.vocabularyHints.enumerated()), id: \.element.id) { idx, hint in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(hint.phrase)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(SayPassTheme.studioInk)
-
-                    if let rom = hint.romanization, !rom.isEmpty {
-                        Text("\(rom) · \(hint.meaning)")
-                            .font(.caption)
-                            .foregroundStyle(SayPassTheme.studioSecondary)
-                    } else {
-                        Text(hint.meaning)
-                            .font(.caption)
-                            .foregroundStyle(SayPassTheme.studioSecondary)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 9)
-
-                if idx < prompt.vocabularyHints.count - 1 {
-                    Rectangle()
-                        .fill(SayPassTheme.studioInk.opacity(0.08))
-                        .frame(height: 0.5)
-                        .padding(.leading, 16)
-                }
-            }
-        }
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(SayPassTheme.studioSurface)
-        )
-        .transition(.opacity)
-    }
-
-    // MARK: - Acoustic Capture Stage
+    // MARK: - Acoustic Dial & Live Transcript
 
     private var acousticStage: some View {
-        VStack(spacing: 22) {
-            // Stopwatch & progress bar
-            VStack(spacing: 10) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(formatClock(elapsed))
-                        .font(SayPassType.stopwatch)
-                        .foregroundStyle(reachedTargetTime ? SayPassTheme.studioSage : SayPassTheme.studioInk)
-
-                    Text("/ \(formatClock(targetSeconds))")
-                        .font(.title3.monospacedDigit())
-                        .foregroundStyle(SayPassTheme.studioSecondary)
-                }
-
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule(style: .continuous)
-                            .fill(SayPassTheme.studioElevated)
-                            .frame(height: 3)
-
-                        Capsule(style: .continuous)
-                            .fill(reachedTargetTime ? SayPassTheme.studioSage : SayPassTheme.studioAmber)
-                            .frame(width: geo.size.width * timeProgress, height: 3)
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: timeProgress)
-                    }
-                }
-                .frame(height: 3)
-            }
+        VStack(spacing: 20) {
+            PrecisionStudioDial(
+                status: reachedTargetTime ? .unlocked : .locked,
+                centerPrimary: formatClock(elapsed),
+                centerSecondary: phase == .evaluating
+                    ? "Checking..."
+                    : (reachedTargetTime ? "Target met" : "Target \(formatClock(targetSeconds))"),
+                progress: phase == .ready ? 0.08 : timeProgress,
+                isLiveSpeaking: phase == .recording,
+                size: 196
+            )
 
             VoiceCadenceWave(
                 levels: appState.speechCapture.meterLevels,
                 isActive: phase == .recording,
                 tint: reachedTargetTime ? SayPassTheme.studioSage : SayPassTheme.studioAmber,
-                maxHeight: 62
+                maxHeight: 44
             )
-            .padding(.vertical, 8)
 
-            // Live transcript box
-            VStack(alignment: .leading, spacing: 8) {
-                if phase == .evaluating {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                            .tint(SayPassTheme.studioAmber)
-                        Text("Checking your response...")
-                            .font(.subheadline)
-                            .foregroundStyle(SayPassTheme.studioSecondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 12)
-                } else if !appState.speechCapture.liveTranscript.isEmpty {
-                    Text(appState.speechCapture.liveTranscript)
-                        .font(.body)
-                        .foregroundStyle(SayPassTheme.studioInk)
-                        .lineSpacing(4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    Text(phase == .recording
-                         ? "Listening in \(prompt.language.displayName)..."
-                         : "Tap Start Speaking and respond naturally in \(prompt.language.displayName).")
+            if phase == .evaluating {
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .tint(SayPassTheme.studioAmber)
+                    Text("Checking your speech...")
                         .font(.subheadline)
                         .foregroundStyle(SayPassTheme.studioSecondary)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .multilineTextAlignment(.center)
-                        .padding(.vertical, 8)
                 }
-
-                if let error = appState.speechCapture.errorMessage {
-                    Text(error)
-                        .font(.footnote)
-                        .foregroundStyle(SayPassTheme.bypassTerracotta)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .multilineTextAlignment(.center)
-                }
+                .padding(.vertical, 8)
+            } else if !appState.speechCapture.liveTranscript.isEmpty {
+                Text("\"\(appState.speechCapture.liveTranscript)\"")
+                    .font(.body)
+                    .foregroundStyle(SayPassTheme.studioInk)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(4)
+                    .padding(.horizontal, 8)
+            } else if let error = appState.speechCapture.errorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(SayPassTheme.bypassTerracotta)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text(phase == .recording
+                     ? "Listening in \(prompt.language.displayName) — speak naturally."
+                     : "Tap Start Speaking and say the phrases below as you go.")
+                    .font(.footnote)
+                    .foregroundStyle(SayPassTheme.studioSecondary)
+                    .multilineTextAlignment(.center)
             }
-            .padding(18)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(SayPassTheme.studioSurface)
-            )
         }
-        .padding(.top, 4)
     }
 
-    // MARK: - Evaluation Stage
+    // MARK: - Live Keyword-Lighting Hint Chips
+
+    private var liveHintChips: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(prompt.vocabularyHints) { hint in
+                let isLit = litHintIDs.contains(hint.id)
+                HStack(spacing: 12) {
+                    Image(systemName: isLit ? "checkmark.circle.fill" : "circle")
+                        .font(.subheadline)
+                        .foregroundStyle(isLit ? SayPassTheme.studioSage : SayPassTheme.studioSecondary.opacity(0.6))
+                        .contentTransition(.symbolEffect(.replace))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(hint.phrase)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(isLit ? SayPassTheme.studioSage : SayPassTheme.studioInk)
+
+                        if let rom = hint.romanization, !rom.isEmpty {
+                            Text("\(rom) · \(hint.meaning)")
+                                .font(.caption)
+                                .foregroundStyle(SayPassTheme.studioSecondary)
+                        } else {
+                            Text(hint.meaning)
+                                .font(.caption)
+                                .foregroundStyle(SayPassTheme.studioSecondary)
+                        }
+                    }
+
+                    Spacer()
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(isLit ? SayPassTheme.studioSage.opacity(0.12) : SayPassTheme.studioSurface)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(isLit ? SayPassTheme.studioSage.opacity(0.4) : Color.clear, lineWidth: 1)
+                )
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isLit)
+            }
+        }
+    }
+
+    // MARK: - Evaluation Unlock Ceremony
 
     private func evaluationStage(_ result: EvaluationResult) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(spacing: 20) {
+            if result.passed {
+                KineticAppUnlockPill(appName: primaryAppName, isUnlocked: true)
+            }
+
             HStack(spacing: 10) {
                 Image(systemName: result.passed ? "checkmark.circle.fill" : "arrow.counterclockwise.circle")
                     .font(.title2)
@@ -295,6 +296,8 @@ public struct SpeakingStudioView: View {
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(SayPassTheme.studioSecondary)
                 }
+
+                Spacer()
             }
 
             VStack(alignment: .leading, spacing: 14) {
@@ -355,7 +358,7 @@ public struct SpeakingStudioView: View {
                 }
                 .tint(SayPassTheme.studioAmber)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 9)
+                .padding(.vertical, 10)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(SayPassTheme.studioSurface)
@@ -403,6 +406,8 @@ public struct SpeakingStudioView: View {
                     SayPassHaptics.tap()
                     demoTask?.cancel()
                     isSimulatingDemo = false
+                    didHapticTargetHit = false
+                    litHintIDs = []
                     appState.speechCapture.resetSession()
                     phase = .ready
                 }
@@ -430,6 +435,8 @@ public struct SpeakingStudioView: View {
                     Button {
                         SayPassHaptics.tap()
                         evaluation = nil
+                        didHapticTargetHit = false
+                        litHintIDs = []
                         appState.speechCapture.resetSession()
                         phase = .ready
                     } label: {
@@ -451,6 +458,8 @@ public struct SpeakingStudioView: View {
     private func startLiveRecording() {
         SayPassHaptics.medium()
         isSimulatingDemo = false
+        didHapticTargetHit = false
+        litHintIDs = []
         Task {
             let started = await appState.speechCapture.startRecording(for: prompt.language)
             if started {
@@ -462,6 +471,8 @@ public struct SpeakingStudioView: View {
     private func runSimulatorDemoSpeak() {
         SayPassHaptics.medium()
         isSimulatingDemo = true
+        didHapticTargetHit = false
+        litHintIDs = []
         phase = .recording
         appState.speechCapture.resetSession()
 
@@ -489,6 +500,36 @@ public struct SpeakingStudioView: View {
                 appState.speechCapture.pushSimulatedMeter(level: CGFloat.random(in: 0.35...0.95))
             }
             finishAndEvaluate()
+        }
+    }
+
+    private func updateLitHints(for transcript: String) {
+        guard !transcript.isEmpty else { return }
+        let normTranscript = transcript
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .lowercased()
+
+        for hint in prompt.vocabularyHints {
+            if litHintIDs.contains(hint.id) { continue }
+            let normPhrase = hint.phrase
+                .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+                .lowercased()
+            let tokens = normPhrase
+                .components(separatedBy: CharacterSet.letters.inverted)
+                .filter { $0.count >= (prompt.language.usesCharacterBasedCounting ? 2 : 4) }
+
+            let hit: Bool
+            if prompt.language.usesCharacterBasedCounting {
+                let probe = String(normPhrase.prefix(min(3, normPhrase.count)))
+                hit = !probe.isEmpty && normTranscript.contains(probe)
+            } else {
+                hit = tokens.contains { normTranscript.contains($0) }
+            }
+
+            if hit {
+                litHintIDs.insert(hint.id)
+                SayPassHaptics.tap()
+            }
         }
     }
 
