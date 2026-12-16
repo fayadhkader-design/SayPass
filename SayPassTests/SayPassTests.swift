@@ -213,4 +213,24 @@ final class SayPassTests: XCTestCase {
         XCTAssertEqual(loaded.promptTitle, expected.promptTitle)
         XCTAssertEqual(loaded.recentIntensities.count, 28)
     }
+
+    // MARK: - Onboarding Scroll-to-Fluency Projection & Warm-Ups
+
+    func testScrollToFluencyProjectionArithmetic() {
+        let projection = ScrollToFluencyProjection(morningScrollMinutes: 30, targetSpeakingSeconds: 30)
+        XCTAssertEqual(projection.yearlyScrollHours, 183)
+        XCTAssertEqual(projection.yearlyScrollDays, 7.6, accuracy: 0.1)
+        XCTAssertEqual(projection.yearlyConversations, 365)
+        XCTAssertEqual(projection.yearlySpokenMinutes, 183)
+        XCTAssertGreaterThan(projection.estimatedSpokenWordsPerYear, 10_000)
+    }
+
+    func testAllLanguagesProvideOnboardingWarmUpPhrases() {
+        for language in TargetLanguage.allCases {
+            let warmUp = language.onboardingWarmUp
+            XCTAssertFalse(warmUp.phrase.isEmpty)
+            XCTAssertFalse(warmUp.meaning.isEmpty)
+            XCTAssertFalse(warmUp.matchTokens.isEmpty)
+        }
+    }
 }

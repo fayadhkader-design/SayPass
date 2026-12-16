@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		553DF366F1DDAF3C47123FB1 /* AppConstants.swift */ = {isa = PBXBuildFile; fileRef = C84C7FE805193B5ADA91FB2F /* AppConstants.swift */; };
+		9CA5DF07322238AE638E77B5 /* OnboardingModels.swift */ = {isa = PBXBuildFile; fileRef = 2499FE290961C114B6D7F295 /* OnboardingModels.swift */; };
 		F4393E46C360F574756A9C1E /* PromptLibrary.swift */ = {isa = PBXBuildFile; fileRef = 78A99A68315C772DC8F2858D /* PromptLibrary.swift */; };
 		535DE58FD4644D4E095E0B2A /* SayPassActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = 6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */; };
 		062F1D34A113C266DF95936B /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
@@ -19,6 +20,7 @@
 		7CF71C83809BDDA1049518AE /* SayPassTheme.swift */ = {isa = PBXBuildFile; fileRef = A0B8F7CA31F3BEB75B73787E /* SayPassTheme.swift */; };
 		72C81410E66E60A4A3DF13F4 /* SpeakingHeatmapView.swift */ = {isa = PBXBuildFile; fileRef = D6149CD304484F489F0F5500 /* SpeakingHeatmapView.swift */; };
 		5D7B2D1360EE72B5F3C0A666 /* StreakShareCardSheet.swift */ = {isa = PBXBuildFile; fileRef = 512200D96270312502CA91FD /* StreakShareCardSheet.swift */; };
+		A6217B628B984F3521513FDE /* StudioDialComponents.swift */ = {isa = PBXBuildFile; fileRef = D3071C211565CF28B8179A22 /* StudioDialComponents.swift */; };
 		4FACFD38104F2DA0A48B69E7 /* SwiftDataModels.swift */ = {isa = PBXBuildFile; fileRef = 8AF4E8FE341E5081BE43E3FA /* SwiftDataModels.swift */; };
 		C855F3BBAC4BBADFF9135B67 /* FriendCircleService.swift */ = {isa = PBXBuildFile; fileRef = E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */; };
 		30CAB286AFF82C720D58CA6F /* LiveActivityService.swift */ = {isa = PBXBuildFile; fileRef = 5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */; };
@@ -36,6 +38,7 @@
 		C09B11364AA81FCD2B5626AB /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = 02F46C8BE4AAD096B13B7AF5 /* PrivacyInfo.xcprivacy */; };
 		7321FC1453BFB21CB38C7853 /* SayPassWidgets.appex */ = {isa = PBXBuildFile; fileRef = 39FBFA53BB7A26B2A59BED29 /* SayPassWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DB2041C1B08E624ADA27DC75 /* AppConstants.swift */ = {isa = PBXBuildFile; fileRef = C84C7FE805193B5ADA91FB2F /* AppConstants.swift */; };
+		3AE7C48AE3C2DC2B39179851 /* OnboardingModels.swift */ = {isa = PBXBuildFile; fileRef = 2499FE290961C114B6D7F295 /* OnboardingModels.swift */; };
 		43273F32636EB3F62DB375E2 /* PromptLibrary.swift */ = {isa = PBXBuildFile; fileRef = 78A99A68315C772DC8F2858D /* PromptLibrary.swift */; };
 		DDE951291B7754113029A788 /* SayPassActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = 6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */; };
 		75EEED760DAD45E6F8F5784A /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
@@ -131,6 +134,7 @@
 		A0B8F7CA31F3BEB75B73787E /* SayPassTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassTheme.swift"; path = "SayPass/Core/DesignSystem/SayPassTheme.swift"; sourceTree = SOURCE_ROOT; };
 		D6149CD304484F489F0F5500 /* SpeakingHeatmapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeakingHeatmapView.swift"; path = "SayPass/Core/DesignSystem/SpeakingHeatmapView.swift"; sourceTree = SOURCE_ROOT; };
 		512200D96270312502CA91FD /* StreakShareCardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StreakShareCardSheet.swift"; path = "SayPass/Core/DesignSystem/StreakShareCardSheet.swift"; sourceTree = SOURCE_ROOT; };
+		D3071C211565CF28B8179A22 /* StudioDialComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StudioDialComponents.swift"; path = "SayPass/Core/DesignSystem/StudioDialComponents.swift"; sourceTree = SOURCE_ROOT; };
 		8AF4E8FE341E5081BE43E3FA /* SwiftDataModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SwiftDataModels.swift"; path = "SayPass/Core/Persistence/SwiftDataModels.swift"; sourceTree = SOURCE_ROOT; };
 		E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FriendCircleService.swift"; path = "SayPass/Core/Services/FriendCircleService.swift"; sourceTree = SOURCE_ROOT; };
 		5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveActivityService.swift"; path = "SayPass/Core/Services/LiveActivityService.swift"; sourceTree = SOURCE_ROOT; };
@@ -168,6 +172,7 @@
 		B493F1C3CD61522DA3B517C3 /* SayPassWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "SayPassWidgets.entitlements"; path = "SayPassWidgets/SayPassWidgets.entitlements"; sourceTree = SOURCE_ROOT; };
 		2C4AE75B9627381455D37F27 /* SayPassWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassWidgetsBundle.swift"; path = "SayPassWidgets/SayPassWidgetsBundle.swift"; sourceTree = SOURCE_ROOT; };
 		C84C7FE805193B5ADA91FB2F /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppConstants.swift"; path = "Shared/AppConstants.swift"; sourceTree = SOURCE_ROOT; };
+		2499FE290961C114B6D7F295 /* OnboardingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingModels.swift"; path = "Shared/OnboardingModels.swift"; sourceTree = SOURCE_ROOT; };
 		78A99A68315C772DC8F2858D /* PromptLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PromptLibrary.swift"; path = "Shared/PromptLibrary.swift"; sourceTree = SOURCE_ROOT; };
 		6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassActivityAttributes.swift"; path = "Shared/SayPassActivityAttributes.swift"; sourceTree = SOURCE_ROOT; };
 		92891BEBD64B3299F257B5F5 /* SayPassModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassModels.swift"; path = "Shared/SayPassModels.swift"; sourceTree = SOURCE_ROOT; };
@@ -295,6 +300,7 @@
 				A0B8F7CA31F3BEB75B73787E /* SayPassTheme.swift */,
 				D6149CD304484F489F0F5500 /* SpeakingHeatmapView.swift */,
 				512200D96270312502CA91FD /* StreakShareCardSheet.swift */,
+				D3071C211565CF28B8179A22 /* StudioDialComponents.swift */,
 			);
 			name = DesignSystem;
 			sourceTree = "<group>";
@@ -450,6 +456,7 @@
 			isa = PBXGroup;
 			children = (
 				C84C7FE805193B5ADA91FB2F /* AppConstants.swift */,
+				2499FE290961C114B6D7F295 /* OnboardingModels.swift */,
 				78A99A68315C772DC8F2858D /* PromptLibrary.swift */,
 				6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */,
 				92891BEBD64B3299F257B5F5 /* SayPassModels.swift */,
@@ -693,6 +700,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				553DF366F1DDAF3C47123FB1,
+				9CA5DF07322238AE638E77B5,
 				F4393E46C360F574756A9C1E,
 				535DE58FD4644D4E095E0B2A,
 				062F1D34A113C266DF95936B,
@@ -704,6 +712,7 @@
 				7CF71C83809BDDA1049518AE,
 				72C81410E66E60A4A3DF13F4,
 				5D7B2D1360EE72B5F3C0A666,
+				A6217B628B984F3521513FDE,
 				4FACFD38104F2DA0A48B69E7,
 				C855F3BBAC4BBADFF9135B67,
 				30CAB286AFF82C720D58CA6F,
@@ -725,6 +734,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DB2041C1B08E624ADA27DC75,
+				3AE7C48AE3C2DC2B39179851,
 				43273F32636EB3F62DB375E2,
 				DDE951291B7754113029A788,
 				75EEED760DAD45E6F8F5784A,
