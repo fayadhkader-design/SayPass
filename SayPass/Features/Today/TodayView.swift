@@ -20,6 +20,10 @@ public struct TodayView: View {
         StreakCalculator.currentStreak(from: summaries)
     }
 
+    private var longestStreak: Int {
+        StreakCalculator.longestStreak(from: summaries)
+    }
+
     private var totalMinutes: Int {
         StreakCalculator.totalSpeakingMinutes(from: summaries)
     }
@@ -48,25 +52,66 @@ public struct TodayView: View {
             SayPassCanvas()
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
-                    ritualStage
-                    metricsLedger
-                    heatmapSection
+                VStack(spacing: 28) {
+                    heroDialStage
+                    thumbZoneCTA
+
+                    if let circle = appState.circleService.primaryCircle {
+                        hairline
+                        inlineCircleStrip(circle)
+                    }
+
+                    hairline
+                    openConsistencySection
 
                     if !logs.isEmpty {
-                        recentSessionsSection
+                        hairline
+                        recentSessionsLedger
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 4)
-                .padding(.bottom, 96)
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, 108)
             }
         }
-        .navigationTitle("Today")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                HStack(spacing: 10) {
+                    Button {
+                        SayPassHaptics.tap()
+                        appState.showSettingsSheet = true
+                    } label: {
+                        HStack(spacing: 5) {
+                            Text(prompt.language.shortCode)
+                                .font(.caption.weight(.bold).monospacedDigit())
+                                .foregroundStyle(SayPassTheme.accent)
+                            Text(prompt.tier.displayName)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(SayPassTheme.textPrimary)
+                        }
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 32)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(SayPassTheme.surface)
+                        )
+                    }
+                    .buttonStyle(.plain)
+
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(currentStreak > 0 ? SayPassTheme.accent : SayPassTheme.textTertiary)
+                        Text("\(currentStreak)d")
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(SayPassTheme.textPrimary)
+                    }
+                }
+            }
+
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 16) {
+                HStack(spacing: 14) {
                     Button {
                         SayPassHaptics.tap()
                         showShareCard = true
@@ -100,216 +145,219 @@ public struct TodayView: View {
         }
     }
 
-    // MARK: - Morning Ritual Stage
+    // MARK: - Full-Bleed Hero Precision Dial Stage
 
-    private var ritualStage: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .center, spacing: 8) {
-                Image(systemName: statusIcon)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(SayPassTheme.color(for: status))
+    private var heroDialStage: some View {
+        VStack(spacing: 20) {
+            PrecisionStudioDial(
+                status: status,
+                centerPrimary: dialPrimaryText,
+                centerSecondary: dialSecondaryText,
+                progress: dialProgress,
+                isLiveSpeaking: false,
+                size: 224
+            )
+            .padding(.top, 4)
 
-                Text(statusHeadline)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(SayPassTheme.color(for: status))
-
-                Spacer()
-
-                Text("\(prompt.language.displayName) · \(prompt.tier.displayName)")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(SayPassTheme.textSecondary)
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 8) {
                 Text(prompt.title)
                     .font(SayPassType.editorialPrompt)
                     .foregroundStyle(SayPassTheme.textPrimary)
+                    .multilineTextAlignment(.center)
 
                 Text(prompt.scenario)
-                    .font(.body)
+                    .font(.subheadline)
                     .foregroundStyle(SayPassTheme.textSecondary)
+                    .multilineTextAlignment(.center)
                     .lineSpacing(3)
+                    .frame(maxWidth: 320)
             }
+        }
+        .frame(maxWidth: .infinity)
+    }
 
+    // MARK: - Thumb-Zone Primary Action
+
+    private var thumbZoneCTA: some View {
+        VStack(spacing: 12) {
             if status == .unlocked, let todayLog {
-                unlockedSummaryBlock(log: todayLog)
+                if !todayLog.strengthNote.isEmpty {
+                    Text(todayLog.strengthNote)
+                        .font(.footnote)
+                        .foregroundStyle(SayPassTheme.sage)
+                        .multilineTextAlignment(.center)
+                }
+
+                HStack(spacing: 10) {
+                    if let url = todayLog.localClipURL {
+                        let clipID = "today-\(todayLog.dateISO)"
+                        let isPlaying = appState.clipPlayer.playingIdentifier == clipID
+                        Button {
+                            SayPassHaptics.tap()
+                            appState.clipPlayer.togglePlay(
+                                id: clipID,
+                                url: url,
+                                simulatedDuration: todayLog.durationSeconds
+                            )
+                        } label: {
+                            Label(isPlaying ? "Stop Clip" : "Replay", systemImage: isPlaying ? "stop.fill" : "play.fill")
+                        }
+                        .buttonStyle(SayPassSecondaryButtonStyle())
+                    }
+
+                    Button {
+                        SayPassHaptics.tap()
+                        appState.shuffleTodayPrompt()
+                        appState.showSpeakingStudio = true
+                    } label: {
+                        Label("Practice Another", systemImage: "waveform")
+                    }
+                    .buttonStyle(SayPassPrimaryButtonStyle(fill: SayPassTheme.surfaceElevated, ink: SayPassTheme.textPrimary))
+                }
             } else {
-                VStack(spacing: 10) {
+                HStack(spacing: 10) {
                     Button {
                         SayPassHaptics.medium()
                         appState.showSpeakingStudio = true
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "waveform")
-                            Text(status == .bypassed ? "Speak Anyway" : "Start Speaking · \(prompt.tier.targetSpeakingSeconds)s")
+                            Text(status == .bypassed ? "Speak Anyway" : "Start Speaking")
                         }
                     }
                     .buttonStyle(SayPassPrimaryButtonStyle())
 
-                    HStack {
-                        Button {
-                            SayPassHaptics.tap()
-                            appState.shuffleTodayPrompt()
-                        } label: {
-                            Label("Different prompt", systemImage: "arrow.triangle.2.circlepath")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(SayPassTheme.textSecondary)
-                                .frame(minHeight: 44)
-                        }
-                        .buttonStyle(.plain)
-
-                        Spacer()
-
-                        Text(prompt.settingTag)
-                            .font(.footnote)
-                            .foregroundStyle(SayPassTheme.textTertiary)
-                    }
-                }
-            }
-        }
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(SayPassTheme.surface)
-        )
-    }
-
-    private func unlockedSummaryBlock(log: DailySessionLog) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Rectangle()
-                .fill(SayPassTheme.separator)
-                .frame(height: 0.5)
-
-            HStack(spacing: 14) {
-                Text("\(log.durationSeconds)s spoken")
-                    .font(SayPassType.compactNumeral)
-                    .foregroundStyle(SayPassTheme.textPrimary)
-
-                Text("Score \(log.score)")
-                    .font(SayPassType.compactNumeral)
-                    .foregroundStyle(SayPassTheme.sage)
-
-                Spacer()
-
-                if log.sharedToCircle {
-                    Label("Shared", systemImage: "person.2")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(SayPassTheme.textSecondary)
-                }
-            }
-
-            if !log.strengthNote.isEmpty {
-                Text(log.strengthNote)
-                    .font(.subheadline)
-                    .foregroundStyle(SayPassTheme.textSecondary)
-            }
-
-            HStack(spacing: 10) {
-                if let url = log.localClipURL {
-                    let clipID = "today-\(log.dateISO)"
-                    let isPlaying = appState.clipPlayer.playingIdentifier == clipID
                     Button {
                         SayPassHaptics.tap()
-                        appState.clipPlayer.togglePlay(id: clipID, url: url, simulatedDuration: log.durationSeconds)
+                        appState.shuffleTodayPrompt()
                     } label: {
-                        Label(isPlaying ? "Stop Clip" : "Replay Clip", systemImage: isPlaying ? "stop.fill" : "play.fill")
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(SayPassTheme.textSecondary)
+                            .frame(width: 52, height: 52)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .fill(SayPassTheme.surface)
+                            )
                     }
-                    .buttonStyle(SayPassSecondaryButtonStyle())
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Different prompt")
                 }
-
-                Button {
-                    SayPassHaptics.tap()
-                    appState.shuffleTodayPrompt()
-                    appState.showSpeakingStudio = true
-                } label: {
-                    Text("Practice Another")
-                }
-                .buttonStyle(SayPassSecondaryButtonStyle())
             }
         }
     }
 
-    // MARK: - Latent-Style Metric Ledger
+    // MARK: - Inline Live Circle Strip (Directly on Home)
 
-    private var metricsLedger: some View {
-        let primaryCircle = appState.circleService.primaryCircle
-        let circleRatio = primaryCircle.map { "\($0.unlockedCount)/\($0.members.count)" } ?? "—"
-
-        return HStack(spacing: 0) {
-            metricCell(
-                value: "\(currentStreak)",
-                label: currentStreak == 1 ? "Day streak" : "Day streak"
-            )
-
-            verticalDivider
-
-            metricCell(
-                value: "\(totalMinutes)m",
-                label: "Spoken total"
-            )
-
-            verticalDivider
-
+    private func inlineCircleStrip(_ circle: FriendCircle) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
             Button {
                 SayPassHaptics.tap()
                 appState.selectedTab = .circle
             } label: {
-                metricCell(
-                    value: circleRatio,
-                    label: "Circle today"
-                )
+                HStack(alignment: .firstTextBaseline) {
+                    Text(circle.name)
+                        .font(.headline)
+                        .foregroundStyle(SayPassTheme.textPrimary)
+
+                    Spacer()
+
+                    HStack(spacing: 4) {
+                        Text("\(circle.unlockedCount)/\(circle.members.count) unlocked")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(SayPassTheme.textSecondary)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(SayPassTheme.textTertiary)
+                    }
+                }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 16) {
+                    ForEach(circle.members) { member in
+                        Button {
+                            SayPassHaptics.tap()
+                            appState.selectedTab = .circle
+                        } label: {
+                            VStack(spacing: 6) {
+                                ZStack(alignment: .bottomTrailing) {
+                                    Circle()
+                                        .fill(SayPassTheme.surface)
+                                        .frame(width: 48, height: 48)
+                                        .overlay(
+                                            Circle()
+                                                .stroke(SayPassTheme.color(for: member.status), lineWidth: 2)
+                                        )
+                                        .overlay(
+                                            Text(member.initials)
+                                                .font(.footnote.weight(.semibold))
+                                                .foregroundStyle(SayPassTheme.textPrimary)
+                                        )
+
+                                    if member.sharedClip != nil {
+                                        Circle()
+                                            .fill(SayPassTheme.accent)
+                                            .frame(width: 16, height: 16)
+                                            .overlay(
+                                                Image(systemName: "play.fill")
+                                                    .font(.system(size: 7, weight: .bold))
+                                                    .foregroundStyle(SayPassTheme.onAccent)
+                                            )
+                                    }
+                                }
+
+                                Text(member.displayName)
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(SayPassTheme.textPrimary)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 56)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
         }
-        .padding(.vertical, 16)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(SayPassTheme.surface)
-        )
     }
 
-    private func metricCell(value: String, label: String) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(SayPassType.heroNumeral)
-                .foregroundStyle(SayPassTheme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+    // MARK: - Open Latent Consistency Section (No Box Wrapper)
 
+    private var openConsistencySection: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 0) {
+                statColumn(value: "\(currentStreak)d", label: "Current streak")
+                statColumn(value: "\(totalMinutes)m", label: "Spoken total")
+                statColumn(value: "\(longestStreak)d", label: "Best streak")
+            }
+
+            SpeakingHeatmapView(days: heatmapDays)
+        }
+    }
+
+    private func statColumn(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(SayPassType.statNumeral)
+                .foregroundStyle(SayPassTheme.textPrimary)
             Text(label)
                 .font(.caption)
                 .foregroundStyle(SayPassTheme.textSecondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 48)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var verticalDivider: some View {
-        Rectangle()
-            .fill(SayPassTheme.separator)
-            .frame(width: 0.5, height: 38)
-    }
+    // MARK: - Recent Ledger
 
-    // MARK: - 12-Week Consistency Heatmap
-
-    private var heatmapSection: some View {
-        SpeakingHeatmapView(days: heatmapDays)
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(SayPassTheme.surface)
-            )
-    }
-
-    // MARK: - Recent Sessions
-
-    private var recentSessionsSection: some View {
-        let recent = Array(logs.prefix(5))
+    private var recentSessionsLedger: some View {
+        let recent = Array(logs.prefix(4))
 
         return VStack(alignment: .leading, spacing: 10) {
             Text("Recent")
                 .font(.headline)
                 .foregroundStyle(SayPassTheme.textPrimary)
-                .padding(.horizontal, 4)
 
             VStack(spacing: 0) {
                 ForEach(Array(recent.enumerated()), id: \.element.dateISO) { idx, log in
@@ -334,51 +382,63 @@ public struct TodayView: View {
                             .font(SayPassType.compactNumeral)
                             .foregroundStyle(log.status == .unlocked ? SayPassTheme.textSecondary : SayPassTheme.bypassTerracotta)
                     }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 54)
+                    .frame(minHeight: 50)
 
                     if idx < recent.count - 1 {
-                        Rectangle()
-                            .fill(SayPassTheme.separator)
-                            .frame(height: 0.5)
-                            .padding(.leading, 44)
+                        hairline
                     }
                 }
             }
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(SayPassTheme.surface)
-            )
         }
     }
 
-    private var statusIcon: String {
+    // MARK: - Dial Computed State
+
+    private var dialPrimaryText: String {
         switch status {
-        case .locked: "lock.shield"
-        case .unlocked: "checkmark.circle.fill"
-        case .bypassed: "exclamationmark.triangle"
+        case .locked:
+            return "\(prompt.tier.targetSpeakingSeconds)s"
+        case .unlocked:
+            if currentStreak > 0 {
+                return "Day \(currentStreak)"
+            }
+            return "Unlocked"
+        case .bypassed:
+            return "Bypassed"
         }
     }
 
-    private var statusHeadline: String {
+    private var dialSecondaryText: String {
         switch status {
         case .locked:
             let count = appState.shieldService.effectiveShieldedCount
-            if count > 0 {
-                return "\(count) app\(count == 1 ? "" : "s") locked"
-            }
-            return "Morning lock ready"
+            return count > 0 ? "\(count) app\(count == 1 ? "" : "s") locked" : "Morning lock armed"
         case .unlocked:
-            return "Unlocked for today"
+            if let todayLog {
+                return "Score \(todayLog.score) · \(todayLog.durationSeconds)s"
+            }
+            return "Apps open today"
         case .bypassed:
-            return "Unlocked via weekly bypass"
+            return "Resets \(appState.shieldService.config.formattedLockTime)"
         }
     }
 
-    private func formattedDate(_ iso: String) -> String {
-        if iso == appState.todayISO {
-            return "Today"
+    private var dialProgress: Double {
+        switch status {
+        case .locked: 0.16
+        case .unlocked: 1.0
+        case .bypassed: 0.35
         }
+    }
+
+    private var hairline: some View {
+        Rectangle()
+            .fill(SayPassTheme.separator)
+            .frame(height: 0.5)
+    }
+
+    private func formattedDate(_ iso: String) -> String {
+        if iso == appState.todayISO { return "Today" }
         guard let date = SayPassCalendar.date(fromISODay: iso) else { return iso }
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
