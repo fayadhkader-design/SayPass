@@ -77,37 +77,33 @@ public struct TodayView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                HStack(spacing: 10) {
-                    Button {
-                        SayPassHaptics.tap()
-                        appState.showSettingsSheet = true
-                    } label: {
-                        HStack(spacing: 5) {
-                            Text(prompt.language.shortCode)
-                                .font(.caption.weight(.bold).monospacedDigit())
-                                .foregroundStyle(SayPassTheme.accent)
-                            Text(prompt.tier.displayName)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(SayPassTheme.textPrimary)
-                        }
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 32)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(SayPassTheme.surface)
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    HStack(spacing: 4) {
-                        Image(systemName: "flame.fill")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(currentStreak > 0 ? SayPassTheme.accent : SayPassTheme.textTertiary)
-                        Text("\(currentStreak)d")
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                Button {
+                    SayPassHaptics.tap()
+                    appState.showSettingsSheet = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(prompt.language.shortCode)
+                            .font(.subheadline.weight(.bold).monospacedDigit())
+                            .foregroundStyle(SayPassTheme.accent)
+                        Text(prompt.tier.displayName)
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(SayPassTheme.textPrimary)
                     }
+                    .fixedSize()
                 }
+                .buttonStyle(.plain)
+            }
+
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(currentStreak > 0 ? SayPassTheme.accent : SayPassTheme.textTertiary)
+                    Text("\(currentStreak)d")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(SayPassTheme.textPrimary)
+                }
+                .fixedSize()
             }
 
             ToolbarItem(placement: .topBarTrailing) {
