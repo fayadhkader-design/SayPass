@@ -40,9 +40,9 @@ public struct PrecisionStudioDial: View {
             return progress >= 1.0 ? "checkmark" : "waveform"
         }
         switch status {
-        case .locked: "lock.fill"
-        case .unlocked: "lock.open.fill"
-        case .bypassed: "exclamationmark.triangle.fill"
+        case .locked: return "lock.fill"
+        case .unlocked: return "lock.open.fill"
+        case .bypassed: return "exclamationmark.triangle.fill"
         }
     }
 
