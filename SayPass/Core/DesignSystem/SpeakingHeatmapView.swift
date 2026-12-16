@@ -41,12 +41,14 @@ public struct SpeakingHeatmapView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 4) {
                     ForEach(Array(weekColumns.enumerated()), id: \.offset) { index, column in
-                        Text(monthLabel(for: index, column: column))
-                            .font(.caption2)
-                            .foregroundStyle(SayPassTheme.textTertiary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
+                        Color.clear
+                            .frame(maxWidth: .infinity, minHeight: 14, maxHeight: 14)
+                            .overlay(alignment: .leading) {
+                                Text(monthLabel(for: index, column: column))
+                                    .font(.caption2)
+                                    .foregroundStyle(SayPassTheme.textTertiary)
+                                    .fixedSize()
+                            }
                     }
                 }
 
