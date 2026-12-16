@@ -12,6 +12,7 @@ Creates all 6 native targets:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 from pathlib import Path
 
@@ -55,7 +56,7 @@ def collect_files(rel_dir: str, pattern: str) -> list[str]:
     return [p.relative_to(ROOT).as_posix() for p in sorted(base.rglob(pattern))]
 
 
-def generate() -> None:
+def generate(testflight_preview: bool = False) -> None:
     shared_swift = collect_files("Shared", "*.swift")
     shared_shield_swift = collect_files("SharedShield", "*.swift")
     app_swift = collect_files("SayPass", "*.swift")
@@ -66,14 +67,19 @@ def generate() -> None:
         "Shared/SayPassModels.swift",
     ] + shared_shield_swift
 
-    extensions = [
+    all_extensions = [
         {
             "name": "SayPassWidgets",
             "bundle_suffix": ".widgets",
             "sources": shared_swift + collect_files("SayPassWidgets", "*.swift"),
             "resources": ["SayPassWidgets/PrivacyInfo.xcprivacy"],
             "info_plist": "SayPassWidgets/Info.plist",
-            "entitlements": "SayPassWidgets/SayPassWidgets.entitlements",
+            "entitlements": (
+                "SayPassWidgets/SayPassWidgetsTestFlight.entitlements"
+                if testflight_preview
+                else "SayPassWidgets/SayPassWidgets.entitlements"
+            ),
+            "profile_specifier": "SayPass Widgets AppStore Distribution",
         },
         {
             "name": "SayPassMonitor",
@@ -82,6 +88,7 @@ def generate() -> None:
             "resources": ["SayPassMonitor/PrivacyInfo.xcprivacy"],
             "info_plist": "SayPassMonitor/Info.plist",
             "entitlements": "SayPassMonitor/SayPassMonitor.entitlements",
+            "profile_specifier": "",
         },
         {
             "name": "SayPassShieldConfig",
@@ -90,6 +97,7 @@ def generate() -> None:
             "resources": ["SayPassShieldConfig/PrivacyInfo.xcprivacy"],
             "info_plist": "SayPassShieldConfig/Info.plist",
             "entitlements": "SayPassShieldConfig/SayPassShieldConfig.entitlements",
+            "profile_specifier": "",
         },
         {
             "name": "SayPassShieldAction",
@@ -98,8 +106,11 @@ def generate() -> None:
             "resources": ["SayPassShieldAction/PrivacyInfo.xcprivacy"],
             "info_plist": "SayPassShieldAction/Info.plist",
             "entitlements": "SayPassShieldAction/SayPassShieldAction.entitlements",
+            "profile_specifier": "",
         },
     ]
+
+    extensions = [all_extensions[0]] if testflight_preview else all_extensions
 
     config_files = [
         "Config/Base.xcconfig",
@@ -109,9 +120,14 @@ def generate() -> None:
         "SayPass/Resources/Assets.xcassets",
         "SayPass/Resources/PrivacyInfo.xcprivacy",
     ]
+    app_entitlements = (
+        "SayPass/Resources/SayPassTestFlight.entitlements"
+        if testflight_preview
+        else "SayPass/Resources/SayPass.entitlements"
+    )
     app_support_files = [
         "SayPass/Resources/Info.plist",
-        "SayPass/Resources/SayPass.entitlements",
+        app_entitlements,
     ]
     extra_files = [
         "supabase/schema.sql",
@@ -567,7 +583,9 @@ def generate() -> None:
         "ENABLE_TESTABILITY": "YES",
         "GCC_OPTIMIZATION_LEVEL": "0",
         "ONLY_ACTIVE_ARCH": "YES",
-        "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "DEBUG $(inherited)",
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS": (
+            "DEBUG TESTFLIGHT_PREVIEW $(inherited)" if testflight_preview else "DEBUG $(inherited)"
+        ),
         "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
     }
     project_release_settings = {
@@ -576,16 +594,33 @@ def generate() -> None:
         "ENABLE_NS_ASSERTIONS": "NO",
         "SWIFT_COMPILATION_MODE": "wholemodule",
         "VALIDATE_PRODUCT": "YES",
+        **(
+            {"SWIFT_ACTIVE_COMPILATION_CONDITIONS": "TESTFLIGHT_PREVIEW $(inherited)"}
+            if testflight_preview
+            else {}
+        ),
     }
 
     app_common = {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
-        "CODE_SIGN_ENTITLEMENTS": "SayPass/Resources/SayPass.entitlements",
+        "CODE_SIGN_ENTITLEMENTS": app_entitlements,
         "INFOPLIST_FILE": "SayPass/Resources/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"],
         "PRODUCT_BUNDLE_IDENTIFIER": "$(APP_BUNDLE_ID)",
         "PRODUCT_NAME": "$(TARGET_NAME)",
+    }
+    app_release = {
+        **app_common,
+        **(
+            {
+                "CODE_SIGN_STYLE": "Manual",
+                "CODE_SIGN_IDENTITY": "Apple Distribution",
+                "PROVISIONING_PROFILE_SPECIFIER": "SayPass AppStore Distribution",
+            }
+            if testflight_preview
+            else {}
+        ),
     }
 
     test_common = {
@@ -600,7 +635,7 @@ def generate() -> None:
         (project_debug_id, "Debug", project_debug_settings),
         (project_release_id, "Release", project_release_settings),
         (app_debug_id, "Debug", app_common),
-        (app_release_id, "Release", app_common),
+        (app_release_id, "Release", app_release),
     ]
     for ext in extensions:
         ext_settings = {
@@ -616,8 +651,20 @@ def generate() -> None:
             "PRODUCT_NAME": "$(TARGET_NAME)",
             "SKIP_INSTALL": "YES",
         }
+        ext_release = {
+            **ext_settings,
+            **(
+                {
+                    "CODE_SIGN_STYLE": "Manual",
+                    "CODE_SIGN_IDENTITY": "Apple Distribution",
+                    "PROVISIONING_PROFILE_SPECIFIER": ext["profile_specifier"],
+                }
+                if testflight_preview and ext["profile_specifier"]
+                else {}
+            ),
+        }
         build_configs.append((ext["debug_id"], "Debug", ext_settings))
-        build_configs.append((ext["release_id"], "Release", ext_settings))
+        build_configs.append((ext["release_id"], "Release", ext_release))
     build_configs.extend([
         (test_debug_id, "Debug", test_common),
         (test_release_id, "Release", test_common),
@@ -809,12 +856,20 @@ def generate() -> None:
 '''
     (schemes_dir / "SayPass.xcscheme").write_text(scheme_xml, encoding="utf-8")
 
+    mode = "TestFlight Preview (3 targets)" if testflight_preview else "Full (6 targets)"
     print(
-        f"Generated SayPass.xcodeproj with 6 targets: "
+        f"Generated SayPass.xcodeproj [{mode}]: "
         f"{len(shared_swift)} Shared, {len(shared_shield_swift)} SharedShield, "
         f"{len(app_swift)} App, {len(extensions)} Extensions, {len(test_swift)} Test files."
     )
 
 
 if __name__ == "__main__":
-    generate()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--testflight-preview",
+        action="store_true",
+        help="Generate Build 1 TestFlight Preview project (without pending FamilyControls extensions).",
+    )
+    args = parser.parse_args()
+    generate(testflight_preview=args.testflight_preview)

@@ -16,6 +16,7 @@ public struct OnboardingView: View {
     }()
     @State private var morningReminder = true
     @State private var showActivityPicker = false
+    @State private var showPreviewAppsSheet = false
     @State private var circleChoice: CircleOnboardingChoice = .demoCircle
     @State private var customCircleName = ""
     @State private var joinCodeInput = ""
@@ -75,6 +76,10 @@ public struct OnboardingView: View {
                 set: { appState.shieldService.updateSelection($0) }
             )
         )
+        .sheet(isPresented: $showPreviewAppsSheet) {
+            PreviewBlockedAppsSheet()
+                .preferredColorScheme(appState.preferredColorScheme)
+        }
         .onAppear {
             selectedLanguage = appState.preferences.targetLanguage
             selectedTier = appState.preferences.fluencyTier
@@ -244,11 +249,11 @@ public struct OnboardingView: View {
                     }
                 }
 
-                #if targetEnvironment(simulator)
-                Text("Simulator preview: TikTok, Instagram, and YouTube are pre-linked so you can test the full morning lock and unlock flow right away.")
-                    .font(.footnote)
-                    .foregroundStyle(SayPassTheme.textTertiary)
-                #endif
+                if appState.shieldService.isPreviewMode {
+                    Text("TestFlight Build 1 preview: \(appState.shieldService.config.simulatedBlockedAppNames.joined(separator: ", ")) are linked so you can try the live speaking unlock ritual immediately while Apple reviews Screen Time approval.")
+                        .font(.footnote)
+                        .foregroundStyle(SayPassTheme.textTertiary)
+                }
 
                 HStack(spacing: 10) {
                     if !appState.shieldService.isAuthorized {
@@ -256,10 +261,8 @@ public struct OnboardingView: View {
                             SayPassHaptics.tap()
                             Task {
                                 let granted = await appState.shieldService.requestAuthorization()
-                                if granted {
-                                    #if !targetEnvironment(simulator)
+                                if granted && !appState.shieldService.isPreviewMode {
                                     showActivityPicker = true
-                                    #endif
                                 }
                             }
                         }
@@ -268,7 +271,11 @@ public struct OnboardingView: View {
 
                     Button("Choose Apps") {
                         SayPassHaptics.tap()
-                        showActivityPicker = true
+                        if appState.shieldService.isPreviewMode {
+                            showPreviewAppsSheet = true
+                        } else {
+                            showActivityPicker = true
+                        }
                     }
                     .buttonStyle(SayPassSecondaryButtonStyle())
                 }

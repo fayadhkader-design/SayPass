@@ -8,6 +8,7 @@ public struct ShieldView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showActivityPicker = false
+    @State private var showPreviewAppsSheet = false
     @State private var lockTimeDate: Date = .now
     @State private var holdProgress: Double = 0
     @State private var isHoldingBypass = false
@@ -47,6 +48,10 @@ public struct ShieldView: View {
                 set: { appState.shieldService.updateSelection($0) }
             )
         )
+        .sheet(isPresented: $showPreviewAppsSheet) {
+            PreviewBlockedAppsSheet()
+                .preferredColorScheme(appState.preferredColorScheme)
+        }
         .onAppear {
             appState.shieldService.refreshState()
             syncDateFromConfig()
@@ -129,7 +134,11 @@ public struct ShieldView: View {
 
                 Button {
                     SayPassHaptics.tap()
-                    showActivityPicker = true
+                    if appState.shieldService.isPreviewMode {
+                        showPreviewAppsSheet = true
+                    } else {
+                        showActivityPicker = true
+                    }
                 } label: {
                     HStack {
                         Text("Blocked apps")
@@ -327,11 +336,11 @@ public struct ShieldView: View {
         if !appState.shieldService.selectionSummary.isEmpty {
             return appState.shieldService.selectionSummary.displaySummary
         }
-        #if targetEnvironment(simulator)
-        return appState.shieldService.config.simulatedBlockedAppNames.joined(separator: ", ")
-        #else
+        if appState.shieldService.isPreviewMode {
+            let names = appState.shieldService.config.simulatedBlockedAppNames
+            return names.isEmpty ? "None selected" : names.joined(separator: ", ")
+        }
         return "None selected"
-        #endif
     }
 
     private func bypassButtonLabel(canBypass: Bool, remainingSeconds: Int) -> String {
@@ -380,6 +389,55 @@ public struct ShieldView: View {
         let cfg = appState.shieldService.config
         if let date = Calendar.current.date(from: DateComponents(hour: cfg.lockHour, minute: cfg.lockMinute)) {
             lockTimeDate = date
+        }
+    }
+}
+
+public struct PreviewBlockedAppsSheet: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
+
+    private let candidates = ["TikTok", "Instagram", "YouTube", "X", "Reddit", "Snapchat", "Threads"]
+
+    public init() {}
+
+    public var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(candidates, id: \.self) { appName in
+                        let selected = appState.shieldService.config.simulatedBlockedAppNames.contains(appName)
+                        Button {
+                            SayPassHaptics.tap()
+                            appState.shieldService.togglePreviewBlockedApp(appName)
+                        } label: {
+                            HStack {
+                                Text(appName)
+                                    .foregroundStyle(SayPassTheme.textPrimary)
+                                Spacer()
+                                if selected {
+                                    Image(systemName: "checkmark")
+                                        .font(.body.weight(.semibold))
+                                        .foregroundStyle(SayPassTheme.accent)
+                                }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Apps Waiting for Your SayPass")
+                } footer: {
+                    Text("TestFlight Build 1 runs in Shield Preview Mode while Apple reviews the Family Controls distribution entitlement for SayPass. Real Screen Time locking activates automatically in Build 2.")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(SayPassTheme.canvas)
+            .navigationTitle("Blocked Apps")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
     }
 }

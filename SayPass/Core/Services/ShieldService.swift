@@ -36,7 +36,19 @@ public final class ShieldService {
     }
 
     public var isAuthorized: Bool {
-        authorizationStatus == .approved
+        #if TESTFLIGHT_PREVIEW
+        return true
+        #else
+        return authorizationStatus == .approved
+        #endif
+    }
+
+    public var isPreviewMode: Bool {
+        #if TESTFLIGHT_PREVIEW || targetEnvironment(simulator)
+        return true
+        #else
+        return false
+        #endif
     }
 
     public var selectionSummary: ShieldSelectionSummary {
@@ -47,11 +59,10 @@ public final class ShieldService {
         if !selectionSummary.isEmpty {
             return selectionSummary.totalCount
         }
-        #if targetEnvironment(simulator)
-        return config.simulatedBlockedAppNames.count
-        #else
+        if isPreviewMode {
+            return config.simulatedBlockedAppNames.count
+        }
         return 0
-        #endif
     }
 
     public var todayStatus: DailyUnlockStatus {
@@ -71,35 +82,45 @@ public final class ShieldService {
         EmergencyBypassPolicy.remainingBypassesThisWeek(config: config)
     }
 
+    public func togglePreviewBlockedApp(_ name: String) {
+        var updated = config
+        if updated.simulatedBlockedAppNames.contains(name) {
+            updated.simulatedBlockedAppNames.removeAll { $0 == name }
+        } else {
+            updated.simulatedBlockedAppNames.append(name)
+        }
+        config = updated
+    }
+
     public func refreshState() {
-        authorizationStatus = AuthorizationCenter.shared.authorizationStatus
+        #if TESTFLIGHT_PREVIEW || targetEnvironment(simulator)
+        authorizationStatus = .approved
         isShieldEngaged = SayPassShieldStateStore.isShieldEngaged
-        #if targetEnvironment(simulator)
         isScheduleActive = config.isMorningLockEnabled
         #else
+        authorizationStatus = AuthorizationCenter.shared.authorizationStatus
+        isShieldEngaged = SayPassShieldStateStore.isShieldEngaged
         isScheduleActive = isAuthorized && activityCenter.activities.contains(.saypassMorningLock)
         #endif
 
         let today = SayPassCalendar.isoDayString()
         if config.isMorningLockEnabled && config.statusForDateISO(today) == .locked && !isShieldEngaged {
-            #if targetEnvironment(simulator)
-            SayPassShieldStateStore.isShieldEngaged = true
-            isShieldEngaged = true
-            #else
-            if isAuthorized && !selectionSummary.isEmpty {
+            if isPreviewMode {
+                SayPassShieldStateStore.isShieldEngaged = true
+                isShieldEngaged = true
+            } else if isAuthorized && !selectionSummary.isEmpty {
                 SayPassShieldStateStore.applyMorningShieldIfNeeded(forDateISO: today)
                 isShieldEngaged = SayPassShieldStateStore.isShieldEngaged
             }
-            #endif
         }
     }
 
     public func requestAuthorization() async -> Bool {
         statusMessage = nil
-        #if targetEnvironment(simulator)
-        statusMessage = "Simulator preview active. Screen Time authorization runs on a physical iPhone."
-        return true
-        #else
+        if isPreviewMode {
+            statusMessage = "Preview Shield active while Screen Time entitlement review is pending."
+            return true
+        }
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
             refreshState()
@@ -113,7 +134,6 @@ public final class ShieldService {
             statusMessage = "Screen Time was not granted."
             return false
         }
-        #endif
     }
 
     public func updateSelection(_ candidate: FamilyActivitySelection) {
@@ -154,14 +174,15 @@ public final class ShieldService {
             repeats: true
         )
 
-        #if targetEnvironment(simulator)
-        isScheduleActive = true
-        let today = SayPassCalendar.isoDayString()
-        if config.statusForDateISO(today) == .locked {
-            SayPassShieldStateStore.isShieldEngaged = true
-            isShieldEngaged = true
+        if isPreviewMode {
+            isScheduleActive = true
+            let today = SayPassCalendar.isoDayString()
+            if config.statusForDateISO(today) == .locked {
+                SayPassShieldStateStore.isShieldEngaged = true
+                isShieldEngaged = true
+            }
+            return
         }
-        #else
         guard isAuthorized, !selectionSummary.isEmpty else {
             isScheduleActive = false
             return
@@ -175,14 +196,17 @@ public final class ShieldService {
             isScheduleActive = false
             statusMessage = "Could not schedule morning lock."
         }
-        #endif
     }
 
     public func markUnlockedForToday(date: Date = .now) {
         var updated = config
         updated.lastUnlockedDateISO = SayPassCalendar.isoDayString(for: date)
         config = updated
-        SayPassShieldStateStore.clearShield()
+        if isPreviewMode {
+            SayPassShieldStateStore.isShieldEngaged = false
+        } else {
+            SayPassShieldStateStore.clearShield()
+        }
         isShieldEngaged = false
         statusMessage = "Apps unlocked for the rest of the day."
     }
@@ -194,7 +218,11 @@ public final class ShieldService {
             return false
         }
         config = EmergencyBypassPolicy.applyBypass(to: config, on: date)
-        SayPassShieldStateStore.clearShield()
+        if isPreviewMode {
+            SayPassShieldStateStore.isShieldEngaged = false
+        } else {
+            SayPassShieldStateStore.clearShield()
+        }
         isShieldEngaged = false
         statusMessage = "Emergency Bypass used. Your circle has been notified."
         return true
@@ -206,15 +234,13 @@ public final class ShieldService {
         updated.lastUnlockedDateISO = nil
         updated.lastBypassedDateISO = nil
         config = updated
-        #if targetEnvironment(simulator)
-        SayPassShieldStateStore.isShieldEngaged = true
-        isShieldEngaged = true
-        #else
-        if isAuthorized && !selectionSummary.isEmpty {
+        if isPreviewMode {
+            SayPassShieldStateStore.isShieldEngaged = true
+            isShieldEngaged = true
+        } else if isAuthorized && !selectionSummary.isEmpty {
             SayPassShieldStateStore.applyShieldNow()
             isShieldEngaged = true
         }
-        #endif
         statusMessage = "Morning shield re-engaged."
     }
 }
