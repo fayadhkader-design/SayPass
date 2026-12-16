@@ -55,7 +55,7 @@ public struct CircleView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
-                .padding(.bottom, 32)
+                .padding(.bottom, 96)
             }
         }
         .navigationTitle("Circle")
@@ -340,7 +340,7 @@ public struct CircleView: View {
                                 Text(member.displayName)
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(SayPassTheme.textPrimary)
-                                if member.isCurrentUser {
+                                if member.isCurrentUser && member.displayName.lowercased() != "you" {
                                     Text("You")
                                         .font(.caption)
                                         .foregroundStyle(SayPassTheme.textTertiary)

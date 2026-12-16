@@ -37,53 +37,47 @@ public struct SpeakingHeatmapView: View {
                 }
             }
 
-            // Month label strip aligned across the 12 week columns
-            GeometryReader { geo in
-                let colCount = max(1, weekColumns.count)
-                let spacing: CGFloat = 5
-                let cellSize = max(10, floor((geo.size.width - CGFloat(colCount - 1) * spacing) / CGFloat(colCount)))
-
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: spacing) {
-                        ForEach(Array(weekColumns.enumerated()), id: \.offset) { index, column in
-                            Text(monthLabel(for: index, column: column))
-                                .font(.caption2)
-                                .foregroundStyle(SayPassTheme.textTertiary)
-                                .frame(width: cellSize, alignment: .leading)
-                                .lineLimit(1)
-                                .fixedSize(horizontal: true, vertical: false)
-                        }
+            // 12-week modular grid sized cleanly without overlapping the legend
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    ForEach(Array(weekColumns.enumerated()), id: \.offset) { index, column in
+                        Text(monthLabel(for: index, column: column))
+                            .font(.caption2)
+                            .foregroundStyle(SayPassTheme.textTertiary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
                     }
+                }
 
-                    HStack(alignment: .top, spacing: spacing) {
-                        ForEach(Array(weekColumns.enumerated()), id: \.offset) { _, column in
-                            VStack(spacing: spacing) {
-                                ForEach(column) { day in
-                                    let isSelected = selectedDay?.id == day.id
-                                    RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                                        .fill(SayPassTheme.heatmapFill(for: day.intensityLevel))
-                                        .frame(width: cellSize, height: cellSize)
-                                        .overlay {
-                                            if isSelected {
-                                                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                                                    .stroke(SayPassTheme.textPrimary, lineWidth: 1.25)
-                                            }
+                HStack(alignment: .top, spacing: 4) {
+                    ForEach(Array(weekColumns.enumerated()), id: \.offset) { _, column in
+                        VStack(spacing: 4) {
+                            ForEach(column) { day in
+                                let isSelected = selectedDay?.id == day.id
+                                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                                    .fill(SayPassTheme.heatmapFill(for: day.intensityLevel))
+                                    .aspectRatio(1, contentMode: .fit)
+                                    .overlay {
+                                        if isSelected {
+                                            RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                                                .stroke(SayPassTheme.textPrimary, lineWidth: 1.25)
                                         }
-                                        .contentShape(Rectangle())
-                                        .onTapGesture {
-                                            SayPassHaptics.tap()
-                                            withAnimation(.easeOut(duration: 0.16)) {
-                                                selectedDay = (selectedDay?.id == day.id) ? nil : day
-                                            }
+                                    }
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        SayPassHaptics.tap()
+                                        withAnimation(.easeOut(duration: 0.16)) {
+                                            selectedDay = (selectedDay?.id == day.id) ? nil : day
                                         }
-                                        .accessibilityLabel(accessibilityText(for: day))
-                                }
+                                    }
+                                    .accessibilityLabel(accessibilityText(for: day))
                             }
                         }
+                        .frame(maxWidth: .infinity)
                     }
                 }
             }
-            .frame(height: 186)
 
             // Quiet legend row
             HStack(spacing: 12) {
@@ -124,6 +118,12 @@ public struct SpeakingHeatmapView: View {
         let calendar = Calendar.current
         let month = calendar.component(.month, from: first.date)
         if columnIndex == 0 {
+            // Skip column 0 label if column 1 immediately transitions to the next month
+            if weekColumns.count > 1,
+               let nextFirst = weekColumns[1].first,
+               calendar.component(.month, from: nextFirst.date) != month {
+                return ""
+            }
             return first.date.formatted(.dateTime.month(.abbreviated))
         }
         if let prevFirst = weekColumns[columnIndex - 1].first {

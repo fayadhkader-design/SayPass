@@ -48,7 +48,7 @@ public struct TodayView: View {
             SayPassCanvas()
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 16) {
                     ritualStage
                     metricsLedger
                     heatmapSection
@@ -58,8 +58,8 @@ public struct TodayView: View {
                     }
                 }
                 .padding(.horizontal, 18)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
+                .padding(.top, 4)
+                .padding(.bottom, 96)
             }
         }
         .navigationTitle("Today")

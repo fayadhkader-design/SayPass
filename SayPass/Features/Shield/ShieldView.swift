@@ -35,7 +35,7 @@ public struct ShieldView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
-                .padding(.bottom, 32)
+                .padding(.bottom, 96)
             }
         }
         .navigationTitle("Shield")

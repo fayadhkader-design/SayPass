@@ -176,7 +176,7 @@ public struct SpeakingStudioView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.vertical, 9)
 
                 if idx < prompt.vocabularyHints.count - 1 {
                     Rectangle()
@@ -355,7 +355,7 @@ public struct SpeakingStudioView: View {
                 }
                 .tint(SayPassTheme.studioAmber)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.vertical, 9)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(SayPassTheme.studioSurface)
