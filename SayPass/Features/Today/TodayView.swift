@@ -32,6 +32,14 @@ public struct TodayView: View {
         StreakCalculator.heatmapDays(from: summaries, weeks: 12)
     }
 
+    private var weekDays: [RollingWeekDay] {
+        StreakCalculator.currentWeekDays(from: summaries)
+    }
+
+    private var shieldStatus: StreakShieldStatus {
+        StreakCalculator.streakShieldProgress(from: summaries)
+    }
+
     private var todayLog: DailySessionLog? {
         logs.first { $0.dateISO == appState.todayISO }
     }
@@ -52,14 +60,27 @@ public struct TodayView: View {
             SayPassCanvas()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 28) {
+                VStack(spacing: 24) {
+                    StreakHeroCardView(
+                        currentStreak: currentStreak,
+                        longestStreak: longestStreak,
+                        weekDays: weekDays,
+                        shieldStatus: shieldStatus,
+                        unlockedToday: status == .unlocked,
+                        onTapShare: { showShareCard = true }
+                    )
+
                     heroDialStage
+                    unlockModeSelector
                     thumbZoneCTA
 
                     if let circle = appState.circleService.primaryCircle {
                         hairline
                         inlineCircleStrip(circle)
                     }
+
+                    hairline
+                    phraseVaultCard
 
                     hairline
                     openConsistencySection
@@ -214,33 +235,146 @@ public struct TodayView: View {
                 HStack(spacing: 10) {
                     Button {
                         SayPassHaptics.medium()
-                        appState.showSpeakingStudio = true
+                        appState.launchUnlockChallenge()
                     } label: {
                         HStack(spacing: 8) {
-                            Image(systemName: "waveform")
-                            Text(status == .bypassed ? "Speak Anyway" : "Start Speaking")
+                            Image(systemName: appState.selectedUnlockMode.symbolName)
+                            Text(primaryActionLabel)
                         }
                     }
                     .buttonStyle(SayPassPrimaryButtonStyle())
 
-                    Button {
-                        SayPassHaptics.tap()
-                        appState.shuffleTodayPrompt()
-                    } label: {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(SayPassTheme.textSecondary)
-                            .frame(width: 52, height: 52)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(SayPassTheme.surface)
-                            )
+                    if appState.selectedUnlockMode == .speak {
+                        Button {
+                            SayPassHaptics.tap()
+                            appState.shuffleTodayPrompt()
+                        } label: {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(SayPassTheme.textSecondary)
+                                .frame(width: 52, height: 52)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .fill(SayPassTheme.surface)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Different prompt")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Different prompt")
                 }
             }
         }
+    }
+
+    // MARK: - Unlock Mode Selector (Speak · Quick Quiz · Build Phrase)
+
+    private var unlockModeSelector: some View {
+        HStack(spacing: 6) {
+            ForEach(UnlockChallengeMode.allCases) { mode in
+                let isSelected = appState.selectedUnlockMode == mode
+                Button {
+                    SayPassHaptics.tap()
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        appState.selectedUnlockMode = mode
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: mode.symbolName)
+                            .font(.caption.weight(.semibold))
+                        Text(mode.title)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(isSelected ? SayPassTheme.onAccent : SayPassTheme.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .background(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(isSelected ? SayPassTheme.accent : SayPassTheme.surface)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(SayPassTheme.surface.opacity(0.65))
+        )
+    }
+
+    private var primaryActionLabel: String {
+        switch appState.selectedUnlockMode {
+        case .speak:
+            return status == .bypassed ? "Speak Anyway" : "Start Speaking"
+        case .quizSprint:
+            return "Start Quick Quiz"
+        case .phraseBuilder:
+            return "Build 3 Phrases"
+        }
+    }
+
+    // MARK: - Inline Phrase Vault Row
+
+    private var phraseVaultCard: some View {
+        let lang = appState.preferences.targetLanguage
+        let savedCount = appState.phraseVault.totalCount(for: lang)
+        let mastered = appState.phraseVault.masteredCount(for: lang)
+        let mistakes = appState.phraseVault.mistakesCount(for: lang)
+
+        return Button {
+            SayPassHaptics.tap()
+            appState.phraseVault.ensureStarterPhrases(for: lang, tier: appState.preferences.fluencyTier)
+            appState.showPhraseVault = true
+        } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(SayPassTheme.surfaceElevated)
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "rectangle.on.rectangle.angled")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(SayPassTheme.accent)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Phrase Vault & Flashcards")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(SayPassTheme.textPrimary)
+
+                    Text(
+                        savedCount > 0
+                            ? "\(savedCount) \(lang.displayName) phrases · \(mastered) mastered"
+                            : "Review \(lang.displayName) phrases & flip flashcards"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(SayPassTheme.textSecondary)
+                }
+
+                Spacer()
+
+                if mistakes > 0 {
+                    Text("\(mistakes) to fix")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(SayPassTheme.accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(SayPassTheme.accent.opacity(0.14))
+                        )
+                } else {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(SayPassTheme.textTertiary)
+                }
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(SayPassTheme.surface)
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Inline Live Circle Strip (Directly on Home)
@@ -393,7 +527,11 @@ public struct TodayView: View {
     private var dialPrimaryText: String {
         switch status {
         case .locked:
-            return "\(prompt.tier.targetSpeakingSeconds)s"
+            switch appState.selectedUnlockMode {
+            case .speak: return "\(prompt.tier.targetSpeakingSeconds)s"
+            case .quizSprint: return "5 Cards"
+            case .phraseBuilder: return "3 Tiles"
+            }
         case .unlocked:
             if currentStreak > 0 {
                 return "Day \(currentStreak)"
@@ -421,7 +559,7 @@ public struct TodayView: View {
 
     private var dialProgress: Double {
         switch status {
-        case .locked: 0.16
+        case .locked: 0.0
         case .unlocked: 1.0
         case .bypassed: 0.35
         }
