@@ -1033,7 +1033,8 @@ public struct OnboardingView: View {
                     SayPassHaptics.tap()
                 }
 
-                if hitCount >= 2 || (hitCount >= 1 && appState.speechCapture.elapsedSeconds >= 2) || (appState.speechCapture.elapsedSeconds >= 4 && !transcript.isEmpty) {
+                let requiredHits = min(2, max(1, warmUp.matchTokens.count))
+                if hitCount >= requiredHits {
                     triggerWarmUpUnlockSuccess(simulated: false)
                     return
                 }
