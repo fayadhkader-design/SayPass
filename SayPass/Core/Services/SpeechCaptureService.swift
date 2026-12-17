@@ -389,7 +389,7 @@ private final class AudioTapBridge: @unchecked Sendable {
 
     @discardableResult
     func stopAndClose() -> Bool {
-        lock.withLock { state in
+        lock.withLockUnchecked { state in
             state.isStopped = true
             state.audioFile?.close()
             state.audioFile = nil
@@ -399,7 +399,7 @@ private final class AudioTapBridge: @unchecked Sendable {
 
     private func handle(buffer: AVAudioPCMBuffer) {
         let now = CFAbsoluteTimeGetCurrent()
-        let shouldEmitMeter: Bool = lock.withLock { state in
+        let shouldEmitMeter: Bool = lock.withLockUnchecked { state in
             guard !state.isStopped else { return false }
 
             request.append(buffer)
