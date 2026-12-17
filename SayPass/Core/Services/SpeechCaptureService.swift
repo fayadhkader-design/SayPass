@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import Observation
+import os
 import Speech
 
 public enum SpeechPermissionState: Equatable, Sendable {
@@ -12,13 +13,19 @@ public enum SpeechPermissionState: Equatable, Sendable {
 }
 
 /// Captures live microphone audio, real-time speech transcription via Apple's
-/// `SFSpeechRecognizer`, acoustic level bars for `VoiceCadenceWave`, and a local
-/// `.caf` recording for optional Friend Circle playback.
+/// `SFSpeechRecognizer`, acoustic level bars for `VoiceCadenceWave`, and an optional
+/// local `.caf` recording for Friend Circle playback.
+///
+/// Swift 6 concurrency guarantee: all Objective-C callbacks that execute off the main
+/// thread (`SFSpeechRecognizer.requestAuthorization`, `AVAudioInputNode.installTap`,
+/// `SFSpeechRecognizer.recognitionTask`) are constructed in `nonisolated` contexts so
+/// Swift 6 never injects a `@MainActor` runtime executor assertion (`EXC_BREAKPOINT`).
 @MainActor
 @Observable
 public final class SpeechCaptureService {
     public private(set) var permissionState: SpeechPermissionState = .undetermined
     public private(set) var isRecording = false
+    public private(set) var isStarting = false
     public private(set) var elapsedSeconds: Int = 0
     public private(set) var liveTranscript: String = ""
     public private(set) var meterLevels: [CGFloat] = Array(repeating: 0.14, count: 28)
@@ -26,14 +33,21 @@ public final class SpeechCaptureService {
     public private(set) var errorMessage: String?
 
     private var audioEngine: AVAudioEngine?
+    private var speechRecognizer: SFSpeechRecognizer?
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
+    private var tapBridge: AudioTapBridge?
     private var elapsedTimer: Timer?
     private var startedAt: Date?
     private var recordingFileURL: URL?
+    private var isAudioSessionActive = false
+    private var activeSessionID = UUID()
+    private var interruptionObserver: NSObjectProtocol?
+    private var configChangeObserver: NSObjectProtocol?
 
     public init() {
         refreshPermissionState()
+        registerAudioNotifications()
     }
 
     public func refreshPermissionState() {
@@ -60,12 +74,7 @@ public final class SpeechCaptureService {
             return false
         }
 
-        let speechStatus = await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { status in
-                continuation.resume(returning: status)
-            }
-        }
-
+        let speechStatus = await Self.requestSpeechAuthorizationNonisolated()
         switch speechStatus {
         case .authorized:
             permissionState = .authorized
@@ -81,12 +90,19 @@ public final class SpeechCaptureService {
         }
     }
 
-    public func startRecording(for language: TargetLanguage) async -> Bool {
+    public func startRecording(for language: TargetLanguage, saveClip: Bool = true) async -> Bool {
+        guard !isStarting else { return false }
+        isStarting = true
+        defer { isStarting = false }
+
         errorMessage = nil
+        refreshPermissionState()
         if permissionState != .authorized {
             let granted = await requestPermissions()
             guard granted else { return false }
         }
+
+        if Task.isCancelled { return false }
 
         stopRecording(discardClip: true)
 
@@ -97,79 +113,101 @@ public final class SpeechCaptureService {
             return false
         }
 
+        let session = AVAudioSession.sharedInstance()
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
+            try session.setCategory(
+                .playAndRecord,
+                mode: .default,
+                options: [.duckOthers, .defaultToSpeaker, .allowBluetoothHFP]
+            )
             try session.setActive(true, options: .notifyOthersOnDeactivation)
-
-            let engine = AVAudioEngine()
-            let request = SFSpeechAudioBufferRecognitionRequest()
-            request.shouldReportPartialResults = true
-            if recognizer.supportsOnDeviceRecognition {
-                request.requiresOnDeviceRecognition = false
-            }
-
-            let inputNode = engine.inputNode
-            let format = inputNode.outputFormat(forBus: 0)
-            guard format.sampleRate > 0, format.channelCount > 0 else {
-                errorMessage = "No active microphone input detected. Use Demo Speak in Simulator."
-                return false
-            }
-
-            let clipURL = Self.makeClipURL(language: language)
-            let audioFile = try? AVAudioFile(forWriting: clipURL, settings: format.settings)
-            self.recordingFileURL = audioFile != nil ? clipURL : nil
-
-            let tapRecorder = AudioTapBridge(request: request, audioFile: audioFile) { [weak self] level in
-                Task { @MainActor [weak self] in
-                    self?.pushMeterLevel(level)
-                }
-            }
-
-            inputNode.removeTap(onBus: 0)
-            inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-                tapRecorder.handle(buffer: buffer)
-            }
-
-            engine.prepare()
-            try engine.start()
-
-            self.audioEngine = engine
-            self.recognitionRequest = request
-            self.liveTranscript = ""
-            self.elapsedSeconds = 0
-            self.startedAt = .now
-            self.isRecording = true
-            self.meterLevels = Array(repeating: 0.14, count: 28)
-
-            self.recognitionTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
-                let text = result?.bestTranscription.formattedString
-                let isFinal = result?.isFinal ?? false
-                let errDesc = error?.localizedDescription
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    if let text, !text.isEmpty {
-                        self.liveTranscript = text
-                    }
-                    if isFinal || (errDesc != nil && !self.isRecording) {
-                        self.recognitionTask = nil
-                    }
-                }
-            }
-
-            elapsedTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    guard let self, let startedAt = self.startedAt, self.isRecording else { return }
-                    self.elapsedSeconds = max(0, Int(Date.now.timeIntervalSince(startedAt)))
-                }
-            }
-
-            return true
+            isAudioSessionActive = true
         } catch {
-            errorMessage = "Could not start microphone capture: \(error.localizedDescription)"
-            stopRecording(discardClip: true)
+            errorMessage = "Could not activate microphone audio session."
             return false
         }
+
+        let engine = AVAudioEngine()
+        let inputNode = engine.inputNode
+        let inputFormat = inputNode.inputFormat(forBus: 0)
+        let outputFormat = inputNode.outputFormat(forBus: 0)
+
+        guard inputFormat.sampleRate > 0,
+              inputFormat.channelCount > 0,
+              outputFormat.sampleRate > 0,
+              outputFormat.channelCount > 0
+        else {
+            deactivateAudioSessionIfNeeded()
+            errorMessage = "No active microphone input detected."
+            return false
+        }
+
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        if recognizer.supportsOnDeviceRecognition {
+            request.requiresOnDeviceRecognition = false
+        }
+
+        let sessionID = UUID()
+        self.activeSessionID = sessionID
+        let clipURL = saveClip ? Self.makeClipURL(language: language) : nil
+
+        let bridge = AudioTapBridge(request: request, clipURL: clipURL) { [weak self] level in
+            Task { @MainActor [weak self] in
+                guard let self, self.activeSessionID == sessionID, self.isRecording else { return }
+                self.pushMeterLevel(level)
+            }
+        }
+
+        let task = Self.makeRecognitionTaskNonisolated(recognizer: recognizer, request: request) { [weak self] text, isFinal, errDesc in
+            Task { @MainActor [weak self] in
+                guard let self, self.activeSessionID == sessionID else { return }
+                if let text, !text.isEmpty {
+                    self.liveTranscript = text
+                }
+                if isFinal || (errDesc != nil && !self.isRecording) {
+                    self.recognitionTask = nil
+                }
+            }
+        }
+
+        bridge.install(on: inputNode)
+
+        do {
+            engine.prepare()
+            try engine.start()
+        } catch {
+            bridge.stopAndClose()
+            inputNode.removeTap(onBus: 0)
+            request.endAudio()
+            task.cancel()
+            deactivateAudioSessionIfNeeded()
+            errorMessage = "Could not start microphone capture: \(error.localizedDescription)"
+            return false
+        }
+
+        self.speechRecognizer = recognizer
+        self.audioEngine = engine
+        self.recognitionRequest = request
+        self.recognitionTask = task
+        self.tapBridge = bridge
+        self.recordingFileURL = clipURL
+        self.liveTranscript = ""
+        self.elapsedSeconds = 0
+        self.startedAt = .now
+        self.isRecording = true
+        self.meterLevels = Array(repeating: 0.14, count: 28)
+
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, let startedAt = self.startedAt, self.isRecording else { return }
+                self.elapsedSeconds = max(0, Int(Date.now.timeIntervalSince(startedAt)))
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        elapsedTimer = timer
+
+        return true
     }
 
     @discardableResult
@@ -181,27 +219,39 @@ public final class SpeechCaptureService {
             finalDuration = elapsedSeconds
         }
 
+        activeSessionID = UUID()
         elapsedTimer?.invalidate()
         elapsedTimer = nil
         startedAt = nil
         isRecording = false
 
+        // 1. Stop tap writes and close audio file under lock before detaching audio graph
+        let wroteAudioFile = tapBridge?.stopAndClose() ?? false
+        tapBridge = nil
+
         if let engine = audioEngine {
-            engine.stop()
             engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
         }
         audioEngine = nil
 
         recognitionRequest?.endAudio()
         recognitionRequest = nil
 
-        recognitionTask?.finish()
+        if discardClip {
+            recognitionTask?.cancel()
+        } else {
+            recognitionTask?.finish()
+        }
         recognitionTask = nil
+        speechRecognizer = nil
 
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        deactivateAudioSessionIfNeeded()
 
-        if discardClip, let url = recordingFileURL {
-            try? FileManager.default.removeItem(at: url)
+        if discardClip || !wroteAudioFile {
+            if let url = recordingFileURL {
+                try? FileManager.default.removeItem(at: url)
+            }
             recordingFileURL = nil
             latestClipURL = nil
         } else {
@@ -219,7 +269,6 @@ public final class SpeechCaptureService {
         errorMessage = nil
     }
 
-    /// Drives live acoustic wave during Simulator Demo Speak playback.
     public func pushSimulatedMeter(level: CGFloat) {
         pushMeterLevel(level)
     }
@@ -229,7 +278,64 @@ public final class SpeechCaptureService {
         elapsedSeconds = elapsed
     }
 
+    // MARK: - Nonisolated Objective-C Bridges (Zero Swift 6 MainActor Traps)
+
+    nonisolated private static func requestSpeechAuthorizationNonisolated() async -> SFSpeechRecognizerAuthorizationStatus {
+        await withCheckedContinuation { continuation in
+            SFSpeechRecognizer.requestAuthorization { status in
+                continuation.resume(returning: status)
+            }
+        }
+    }
+
+    nonisolated private static func makeRecognitionTaskNonisolated(
+        recognizer: SFSpeechRecognizer,
+        request: SFSpeechAudioBufferRecognitionRequest,
+        onUpdate: @escaping @Sendable (String?, Bool, String?) -> Void
+    ) -> SFSpeechRecognitionTask {
+        recognizer.recognitionTask(with: request) { result, error in
+            onUpdate(
+                result?.bestTranscription.formattedString,
+                result?.isFinal ?? false,
+                error?.localizedDescription
+            )
+        }
+    }
+
+    // MARK: - Internal Helpers
+
+    private func registerAudioNotifications() {
+        interruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.isRecording else { return }
+                self.stopRecording(discardClip: true)
+            }
+        }
+
+        configChangeObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.isRecording else { return }
+                self.stopRecording(discardClip: true)
+            }
+        }
+    }
+
+    private func deactivateAudioSessionIfNeeded() {
+        guard isAudioSessionActive else { return }
+        isAudioSessionActive = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
     private func pushMeterLevel(_ level: CGFloat) {
+        guard level.isFinite else { return }
         let clamped = min(max(level, 0.10), 1.0)
         if meterLevels.count >= 28 {
             meterLevels.removeFirst()
@@ -247,42 +353,157 @@ public final class SpeechCaptureService {
     }
 }
 
-/// Nonisolated audio tap helper to satisfy Swift 6 strict concurrency while
-/// running on the real-time CoreAudio render thread.
+/// Nonisolated, lock-protected CoreAudio tap bridge.
+/// Installs with `format: nil` (native hardware format), opens `AVAudioFile` lazily with
+/// exact buffer format parity, throttles meter updates to ~16 Hz, and filters non-finite samples.
 private final class AudioTapBridge: @unchecked Sendable {
+    private struct State {
+        var isStopped = false
+        var audioFile: AVAudioFile?
+        var didAttemptFileOpen = false
+        var wroteFrames = false
+        var lastMeterTimestamp: TimeInterval = 0
+    }
+
+    private let lock = OSAllocatedUnfairLock(initialState: State())
     private let request: SFSpeechAudioBufferRecognitionRequest
-    private let audioFile: AVAudioFile?
+    private let clipURL: URL?
     private let onLevel: @Sendable (CGFloat) -> Void
 
     init(
         request: SFSpeechAudioBufferRecognitionRequest,
-        audioFile: AVAudioFile?,
+        clipURL: URL?,
         onLevel: @escaping @Sendable (CGFloat) -> Void
     ) {
         self.request = request
-        self.audioFile = audioFile
+        self.clipURL = clipURL
         self.onLevel = onLevel
     }
 
-    func handle(buffer: AVAudioPCMBuffer) {
-        request.append(buffer)
-        if let audioFile {
-            try? audioFile.write(from: buffer)
+    func install(on inputNode: AVAudioInputNode, bufferSize: AVAudioFrameCount = 1024) {
+        inputNode.removeTap(onBus: 0)
+        inputNode.installTap(onBus: 0, bufferSize: bufferSize, format: nil) { [weak self] buffer, _ in
+            self?.handle(buffer: buffer)
+        }
+    }
+
+    @discardableResult
+    func stopAndClose() -> Bool {
+        lock.withLock { state in
+            state.isStopped = true
+            state.audioFile?.close()
+            state.audioFile = nil
+            return state.wroteFrames
+        }
+    }
+
+    private func handle(buffer: AVAudioPCMBuffer) {
+        let now = CFAbsoluteTimeGetCurrent()
+        let shouldEmitMeter: Bool = lock.withLock { state in
+            guard !state.isStopped else { return false }
+
+            request.append(buffer)
+
+            if let clipURL, !state.didAttemptFileOpen {
+                state.didAttemptFileOpen = true
+                let fmt = buffer.format
+                var settings = fmt.settings
+                settings[AVLinearPCMIsNonInterleaved] = false
+                if fmt.sampleRate > 0, fmt.channelCount > 0 {
+                    state.audioFile = try? AVAudioFile(
+                        forWriting: clipURL,
+                        settings: settings,
+                        commonFormat: fmt.commonFormat,
+                        interleaved: fmt.isInterleaved
+                    )
+                }
+            }
+
+            if let file = state.audioFile,
+               buffer.frameLength > 0,
+               buffer.format.sampleRate == file.processingFormat.sampleRate,
+               buffer.format.channelCount == file.processingFormat.channelCount,
+               buffer.format.commonFormat == file.processingFormat.commonFormat,
+               buffer.format.isInterleaved == file.processingFormat.isInterleaved {
+                if (try? file.write(from: buffer)) != nil {
+                    state.wroteFrames = true
+                }
+            }
+
+            if now - state.lastMeterTimestamp >= 0.06 {
+                state.lastMeterTimestamp = now
+                return true
+            }
+            return false
         }
 
-        guard let channelData = buffer.floatChannelData?[0] else { return }
+        guard shouldEmitMeter, let channelData = buffer.floatChannelData?[0] else { return }
         let frameLength = Int(buffer.frameLength)
         guard frameLength > 0 else { return }
 
         var sum: Float = 0
         for i in 0..<frameLength {
             let sample = channelData[i]
-            sum += sample * sample
+            if sample.isFinite {
+                sum += sample * sample
+            }
         }
         let rms = sqrt(sum / Float(frameLength))
+        guard rms.isFinite else { return }
         let db = 20 * log10(max(rms, 0.000_01))
-        let normalized = max(0.10, min(1.0, CGFloat((db + 52) / 42)))
-        onLevel(normalized)
+        let normalized = CGFloat((db + 52) / 42)
+        guard normalized.isFinite else { return }
+        onLevel(max(0.10, min(1.0, normalized)))
+    }
+}
+
+/// Native spoken pronunciation preview powered by on-device `AVSpeechSynthesizer`
+/// so learners hear the target phrase naturally before trying it aloud.
+@MainActor
+@Observable
+public final class PronunciationSpeaker: NSObject, AVSpeechSynthesizerDelegate {
+    public private(set) var isSpeaking = false
+    private let synthesizer = AVSpeechSynthesizer()
+
+    public override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    public func speak(_ text: String, language: TargetLanguage, rate: Float = 0.44) {
+        stop()
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try session.setActive(true)
+        } catch {
+            // Continue silently if session busy
+        }
+
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: language.speechLocaleIdentifier)
+        utterance.rate = rate
+        isSpeaking = true
+        synthesizer.speak(utterance)
+    }
+
+    public func stop() {
+        if synthesizer.isSpeaking {
+            synthesizer.stopSpeaking(at: .immediate)
+        }
+        isSpeaking = false
+    }
+
+    nonisolated public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor [weak self] in
+            self?.isSpeaking = false
+        }
+    }
+
+    nonisolated public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor [weak self] in
+            self?.isSpeaking = false
+        }
     }
 }
 
@@ -316,26 +537,27 @@ public final class VoiceClipPlayer: NSObject, AVAudioPlayerDelegate {
                 self.playingIdentifier = id
                 self.progress = 0
 
-                progressTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+                let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
                     Task { @MainActor [weak self] in
                         guard let self, let p = self.player, p.duration > 0 else { return }
                         self.progress = min(1.0, p.currentTime / p.duration)
                     }
                 }
+                RunLoop.main.add(timer, forMode: .common)
+                progressTimer = timer
                 return
             } catch {
                 stop()
             }
         }
 
-        // Pre-seeded local friend circle clips play a gentle timed acoustic preview.
         playingIdentifier = id
         progress = 0
         let totalSteps = max(20, min(simulatedDuration * 4, 40))
         simulatedTask = Task { @MainActor [weak self] in
             for step in 1...totalSteps {
-                if Task.isCancelled { return }
                 try? await Task.sleep(for: .milliseconds(125))
+                if Task.isCancelled { return }
                 self?.progress = Double(step) / Double(totalSteps)
             }
             self?.stop()

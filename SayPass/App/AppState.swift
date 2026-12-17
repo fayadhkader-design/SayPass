@@ -23,6 +23,7 @@ public final class AppState {
     public let shieldService: ShieldService
     public let circleService: FriendCircleService
     public let speechCapture: SpeechCaptureService
+    public let pronunciationSpeaker: PronunciationSpeaker
     public let clipPlayer: VoiceClipPlayer
     public let notificationService: NotificationService
     public let liveActivityService: LiveActivityService
@@ -33,6 +34,7 @@ public final class AppState {
         self.shieldService = ShieldService()
         self.circleService = FriendCircleService()
         self.speechCapture = SpeechCaptureService()
+        self.pronunciationSpeaker = PronunciationSpeaker()
         self.clipPlayer = VoiceClipPlayer()
         self.notificationService = NotificationService()
         self.liveActivityService = LiveActivityService()
