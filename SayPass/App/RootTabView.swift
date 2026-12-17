@@ -48,6 +48,24 @@ public struct RootTabView: View {
         .fullScreenCover(isPresented: $bindableState.showSpeakingStudio) {
             SpeakingStudioView(prompt: appState.todayPrompt)
         }
+        .fullScreenCover(isPresented: $bindableState.showQuizUnlock) {
+            QuickQuizUnlockView(
+                language: appState.preferences.targetLanguage,
+                tier: appState.preferences.fluencyTier
+            )
+        }
+        .fullScreenCover(isPresented: $bindableState.showPhraseBuilderUnlock) {
+            PhraseBuilderUnlockView(
+                language: appState.preferences.targetLanguage,
+                tier: appState.preferences.fluencyTier
+            )
+        }
+        .sheet(isPresented: $bindableState.showPhraseVault) {
+            NavigationStack {
+                PhraseVaultView()
+            }
+            .preferredColorScheme(appState.preferredColorScheme)
+        }
         .sheet(isPresented: $bindableState.showSettingsSheet) {
             NavigationStack {
                 SettingsView()
