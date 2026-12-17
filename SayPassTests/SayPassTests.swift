@@ -233,4 +233,156 @@ final class SayPassTests: XCTestCase {
             XCTAssertFalse(warmUp.matchTokens.isEmpty)
         }
     }
+
+    // MARK: - Build 4: Active-Speech Strict Gate, Natural Voice, Multi-Mode Unlock & Phrase Vault
+
+    func testEvaluatorRequiresFullTargetSpeakingDurationBeforeUnlock() {
+        let evaluator = OnDeviceSpeechEvaluator()
+        let prompt = PromptLibrary.prompts(for: .spanish, tier: .beginner).first! // 20s target
+
+        let premature = evaluator.evaluateSync(
+            transcript: prompt.sampleResponse,
+            durationSeconds: 14,
+            prompt: prompt
+        )
+        XCTAssertFalse(premature.passed, "14s spoken must NOT unlock a 20s Beginner target")
+
+        let earned = evaluator.evaluateSync(
+            transcript: prompt.sampleResponse,
+            durationSeconds: 20,
+            prompt: prompt
+        )
+        XCTAssertTrue(earned.passed, "Full 20s spoken in target language should pass")
+    }
+
+    func testVoiceCatalogRankerPrefersEnhancedAndPremiumOverCompact() {
+        let compactPrimary = VoiceCatalogRanker.scoreDescriptor(
+            identifier: "com.apple.voice.super-compact.es-ES.Monica",
+            name: "Mónica",
+            locale: "es-ES",
+            tier: .compact,
+            language: .spanish
+        )
+        let enhancedSibling = VoiceCatalogRanker.scoreDescriptor(
+            identifier: "com.apple.voice.enhanced.es-MX.Paulina",
+            name: "Paulina",
+            locale: "es-MX",
+            tier: .enhanced,
+            language: .spanish
+        )
+        let premiumSibling = VoiceCatalogRanker.scoreDescriptor(
+            identifier: "com.apple.voice.premium.es-MX.Paulina",
+            name: "Paulina",
+            locale: "es-MX",
+            tier: .premium,
+            language: .spanish
+        )
+
+        XCTAssertGreaterThan(enhancedSibling, compactPrimary)
+        XCTAssertGreaterThan(premiumSibling, enhancedSibling)
+    }
+
+    func testQuizSprintEngineRequeuesMistakesAndPreventsBlindAdvance() {
+        let deck = ChallengeDeckBuilder.makeQuizDeck(for: .spanish, tier: .beginner, count: 5)
+        XCTAssertEqual(deck.count, 5)
+
+        var engine = QuizSprintEngine(cards: deck, targetCount: 5)
+        let firstCard = engine.currentCard!
+        let wrongIndex = (firstCard.correctIndex + 1) % firstCard.options.count
+
+        let missOutcome = engine.submit(optionIndex: wrongIndex)
+        if case .incorrect(_, let requeuedAt) = missOutcome {
+            XCTAssertEqual(requeuedAt, 2)
+        } else {
+            XCTFail("Expected .incorrect outcome on wrong answer")
+        }
+        XCTAssertEqual(engine.clearedCount, 0, "Wrong answer must NOT advance cleared count")
+        XCTAssertEqual(engine.combo, 0)
+        XCTAssertEqual(engine.missedSeeds.count, 1)
+        XCTAssertEqual(engine.queue[2].id, firstCard.id, "Missed card must re-queue 2 slots later")
+
+        // Now answer every card cleanly until complete
+        var guardIterations = 0
+        while !engine.isComplete && guardIterations < 20 {
+            guard let card = engine.currentCard else { break }
+            _ = engine.submit(optionIndex: card.correctIndex)
+            guardIterations += 1
+        }
+        XCTAssertTrue(engine.isComplete)
+        XCTAssertEqual(engine.clearedCount, 5)
+        XCTAssertEqual(engine.bestCombo, 5)
+    }
+
+    func testChallengeDeckBuilderGeneratesDecksAcrossAllFiveLanguages() {
+        for language in TargetLanguage.allCases {
+            let quiz = ChallengeDeckBuilder.makeQuizDeck(for: language, tier: .beginner, count: 5)
+            XCTAssertEqual(quiz.count, 5, "Expected 5 quiz cards for \(language.displayName)")
+            for card in quiz {
+                XCTAssertEqual(card.options.count, 4, "Expected 4 distinct options per quiz card")
+                XCTAssertEqual(card.options[card.correctIndex], card.meaning)
+            }
+
+            let builder = ChallengeDeckBuilder.makePhraseBuilderDeck(for: language, tier: .beginner, count: 3)
+            XCTAssertEqual(builder.count, 3, "Expected 3 phrase-builder cards for \(language.displayName)")
+            for card in builder {
+                XCTAssertGreaterThanOrEqual(card.orderedChunks.count, 3)
+                XCTAssertEqual(card.orderedChunks.count, card.scrambledTiles.count)
+            }
+        }
+    }
+
+    func testRollingWeekDaysAndStreakShieldsCalculation() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 2
+        // Wednesday Dec 16, 2026 at 19:30 (evening -> At-Risk if streak > 0 and today locked)
+        var comps = DateComponents(year: 2026, month: 12, day: 16, hour: 19, minute: 30)
+        comps.calendar = calendar
+        let wednesdayEvening = calendar.date(from: comps)!
+
+        let summaries = [
+            SessionDaySummary(dateISO: "2026-12-15", status: .unlocked, durationSeconds: 25),
+            SessionDaySummary(dateISO: "2026-12-14", status: .unlocked, durationSeconds: 25),
+            SessionDaySummary(dateISO: "2026-12-13", status: .unlocked, durationSeconds: 25),
+            SessionDaySummary(dateISO: "2026-12-12", status: .unlocked, durationSeconds: 25),
+            SessionDaySummary(dateISO: "2026-12-11", status: .unlocked, durationSeconds: 25),
+            SessionDaySummary(dateISO: "2026-12-10", status: .unlocked, durationSeconds: 25),
+            SessionDaySummary(dateISO: "2026-12-09", status: .unlocked, durationSeconds: 25)
+        ]
+
+        let week = StreakCalculator.currentWeekDays(from: summaries, referenceDate: wednesdayEvening, calendar: calendar)
+        XCTAssertEqual(week.count, 7)
+        XCTAssertEqual(week[0].state, .completed) // Mon Dec 14
+        XCTAssertEqual(week[1].state, .completed) // Tue Dec 15
+        XCTAssertEqual(week[2].state, .todayAtRisk) // Wed Dec 16 19:30 with active 7d streak
+        XCTAssertEqual(week[3].state, .future) // Thu Dec 17
+
+        let shields = StreakCalculator.streakShieldProgress(from: summaries)
+        XCTAssertEqual(shields.earnedShields, 1)
+        XCTAssertEqual(shields.daysUntilNextShield, 7)
+    }
+
+    @MainActor
+    func testPhraseVaultMasteryProgressionAndMistakeFilter() {
+        let suiteName = "saypass.vault.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let vault = PhraseVaultService(defaults: defaults)
+        let seedA = VaultPhraseSeed(language: .spanish, phrase: "Un café por favor", meaning: "A coffee please")
+        let seedB = VaultPhraseSeed(language: .spanish, phrase: "La cuenta por favor", meaning: "The check please")
+
+        vault.recordChallengeResults(cleared: [seedA], missed: [seedB])
+        XCTAssertEqual(vault.totalCount(for: .spanish), 2)
+        XCTAssertEqual(vault.mistakesCount(for: .spanish), 1)
+
+        vault.recordFlashcardOutcome(id: seedB.id, remembered: true)
+        XCTAssertEqual(vault.mistakesCount(for: .spanish), 0)
+
+        vault.recordFlashcardOutcome(id: seedA.id, remembered: true)
+        vault.recordFlashcardOutcome(id: seedA.id, remembered: true)
+        XCTAssertEqual(vault.masteredCount(for: .spanish), 1)
+
+        vault.toggleFavorite(id: seedA.id)
+        XCTAssertEqual(vault.entries(for: .spanish, filter: .favorites).count, 1)
+    }
 }
