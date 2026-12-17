@@ -13,6 +13,7 @@
 		535DE58FD4644D4E095E0B2A /* SayPassActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = 6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */; };
 		062F1D34A113C266DF95936B /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
 		8A4717FE35BD550DAA896D1C /* SayPassWidgetSnapshot.swift */ = {isa = PBXBuildFile; fileRef = 6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */; };
+		A267F59F2215C5CFBFD40F67 /* UnlockChallengeModels.swift */ = {isa = PBXBuildFile; fileRef = 9581504F7B6796B6CE0BA32F /* UnlockChallengeModels.swift */; };
 		3F8A2C777FFD98367B0A61D6 /* SayPassShieldModels.swift */ = {isa = PBXBuildFile; fileRef = 30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */; };
 		54F3810797A9F244A7BE5E4D /* AppState.swift */ = {isa = PBXBuildFile; fileRef = 03AC70E92D69E299262A9ACA /* AppState.swift */; };
 		DB9BBBDE464D33B56C9595E9 /* RootTabView.swift */ = {isa = PBXBuildFile; fileRef = 968A93454E41F7D9957FD145 /* RootTabView.swift */; };
@@ -24,10 +25,14 @@
 		4FACFD38104F2DA0A48B69E7 /* SwiftDataModels.swift */ = {isa = PBXBuildFile; fileRef = 8AF4E8FE341E5081BE43E3FA /* SwiftDataModels.swift */; };
 		C855F3BBAC4BBADFF9135B67 /* FriendCircleService.swift */ = {isa = PBXBuildFile; fileRef = E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */; };
 		30CAB286AFF82C720D58CA6F /* LiveActivityService.swift */ = {isa = PBXBuildFile; fileRef = 5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */; };
+		43FBB89467E4D9D9D3DDDDB1 /* NaturalVoiceEngine.swift */ = {isa = PBXBuildFile; fileRef = 180B1DE0A0658D467B5A5531 /* NaturalVoiceEngine.swift */; };
 		00B4C9BAFD6FB64BB3E18769 /* NotificationService.swift */ = {isa = PBXBuildFile; fileRef = 5A8B889DE22A019B8F42C01E /* NotificationService.swift */; };
+		CB0DB8420F9504A02F3B4B5B /* PhraseVaultService.swift */ = {isa = PBXBuildFile; fileRef = 8F0A854337BFD166FCCFD3B7 /* PhraseVaultService.swift */; };
 		A5B014B72176B25995885FFE /* ShieldService.swift */ = {isa = PBXBuildFile; fileRef = D9415F4B3DEB8083CFF5300C /* ShieldService.swift */; };
 		033948B5751C1EF693A6AA31 /* SpeechCaptureService.swift */ = {isa = PBXBuildFile; fileRef = CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */; };
 		9B7697BFDA8B4C455698B5FD /* SpeechEvaluationService.swift */ = {isa = PBXBuildFile; fileRef = 9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */; };
+		2A1ABBCB055E516AEA258F4A /* PhraseBuilderUnlockView.swift */ = {isa = PBXBuildFile; fileRef = 82EF4F88A7BB7CBA5719867B /* PhraseBuilderUnlockView.swift */; };
+		A81146F55456EC4DFFF44736 /* QuickQuizUnlockView.swift */ = {isa = PBXBuildFile; fileRef = 41E8DF3EB59E598975F34197 /* QuickQuizUnlockView.swift */; };
 		90A845457FF353BF24EA10AC /* CircleView.swift */ = {isa = PBXBuildFile; fileRef = 9F8D5D18C1B8177543946883 /* CircleView.swift */; };
 		810CAF5473EBA3DC4D73BA67 /* OnboardingInteractiveWidgets.swift */ = {isa = PBXBuildFile; fileRef = 9E22BAE91473DD1BA7D5D583 /* OnboardingInteractiveWidgets.swift */; };
 		6A9BD259E6319E3760313182 /* OnboardingMotionKit.swift */ = {isa = PBXBuildFile; fileRef = 7A0EF3BE3EA289CD762EEF79 /* OnboardingMotionKit.swift */; };
@@ -35,7 +40,9 @@
 		9E1194758F8A717C23CB61B9 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = C4C0D64FBA3EC591F3078B67 /* SettingsView.swift */; };
 		724C00972A661481EF61B1F9 /* ShieldView.swift */ = {isa = PBXBuildFile; fileRef = FC66144B8423FE639269D835 /* ShieldView.swift */; };
 		3965C4FFDAF78655489D3B38 /* SpeakingStudioView.swift */ = {isa = PBXBuildFile; fileRef = 6622ED6FB6D723AC81BA8718 /* SpeakingStudioView.swift */; };
+		52133A252DBE5E1C021F377D /* StreakHeroCardView.swift */ = {isa = PBXBuildFile; fileRef = 6D59A486AD3C5FFD3696E449 /* StreakHeroCardView.swift */; };
 		5A7AA2C793C5D21B84928433 /* TodayView.swift */ = {isa = PBXBuildFile; fileRef = B2104BA87618D4E0FC92F70A /* TodayView.swift */; };
+		EC03451E0C9EED4D95EEF35A /* PhraseVaultView.swift */ = {isa = PBXBuildFile; fileRef = A9E8515E19F3197E2E36A815 /* PhraseVaultView.swift */; };
 		12AC233AB175A698E8220C18 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = F855FE1D55F37F8F7C868CBC /* Assets.xcassets */; };
 		C09B11364AA81FCD2B5626AB /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = 02F46C8BE4AAD096B13B7AF5 /* PrivacyInfo.xcprivacy */; };
 		7321FC1453BFB21CB38C7853 /* SayPassWidgets.appex */ = {isa = PBXBuildFile; fileRef = 39FBFA53BB7A26B2A59BED29 /* SayPassWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -45,6 +52,7 @@
 		DDE951291B7754113029A788 /* SayPassActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = 6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */; };
 		75EEED760DAD45E6F8F5784A /* SayPassModels.swift */ = {isa = PBXBuildFile; fileRef = 92891BEBD64B3299F257B5F5 /* SayPassModels.swift */; };
 		91DFFC0168ABD89A4E539FF5 /* SayPassWidgetSnapshot.swift */ = {isa = PBXBuildFile; fileRef = 6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */; };
+		AAF2A241DF5CAEA9EEEC7CE1 /* UnlockChallengeModels.swift */ = {isa = PBXBuildFile; fileRef = 9581504F7B6796B6CE0BA32F /* UnlockChallengeModels.swift */; };
 		ED50D7D6709718DE2DFB7939 /* SayPassLiveActivity.swift */ = {isa = PBXBuildFile; fileRef = 3DC2DBB25B5DBF33972EFF60 /* SayPassLiveActivity.swift */; };
 		6090A9A75C71C72860DC8587 /* SayPassStatusWidget.swift */ = {isa = PBXBuildFile; fileRef = 6BF73D935985C9EC268728CE /* SayPassStatusWidget.swift */; };
 		80BF2B56EFF40AC48E0B991F /* SayPassWidgetsBundle.swift */ = {isa = PBXBuildFile; fileRef = 2C4AE75B9627381455D37F27 /* SayPassWidgetsBundle.swift */; };
@@ -140,10 +148,14 @@
 		8AF4E8FE341E5081BE43E3FA /* SwiftDataModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SwiftDataModels.swift"; path = "SayPass/Core/Persistence/SwiftDataModels.swift"; sourceTree = SOURCE_ROOT; };
 		E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FriendCircleService.swift"; path = "SayPass/Core/Services/FriendCircleService.swift"; sourceTree = SOURCE_ROOT; };
 		5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveActivityService.swift"; path = "SayPass/Core/Services/LiveActivityService.swift"; sourceTree = SOURCE_ROOT; };
+		180B1DE0A0658D467B5A5531 /* NaturalVoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NaturalVoiceEngine.swift"; path = "SayPass/Core/Services/NaturalVoiceEngine.swift"; sourceTree = SOURCE_ROOT; };
 		5A8B889DE22A019B8F42C01E /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NotificationService.swift"; path = "SayPass/Core/Services/NotificationService.swift"; sourceTree = SOURCE_ROOT; };
+		8F0A854337BFD166FCCFD3B7 /* PhraseVaultService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PhraseVaultService.swift"; path = "SayPass/Core/Services/PhraseVaultService.swift"; sourceTree = SOURCE_ROOT; };
 		D9415F4B3DEB8083CFF5300C /* ShieldService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShieldService.swift"; path = "SayPass/Core/Services/ShieldService.swift"; sourceTree = SOURCE_ROOT; };
 		CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechCaptureService.swift"; path = "SayPass/Core/Services/SpeechCaptureService.swift"; sourceTree = SOURCE_ROOT; };
 		9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechEvaluationService.swift"; path = "SayPass/Core/Services/SpeechEvaluationService.swift"; sourceTree = SOURCE_ROOT; };
+		82EF4F88A7BB7CBA5719867B /* PhraseBuilderUnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PhraseBuilderUnlockView.swift"; path = "SayPass/Features/Challenges/PhraseBuilderUnlockView.swift"; sourceTree = SOURCE_ROOT; };
+		41E8DF3EB59E598975F34197 /* QuickQuizUnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "QuickQuizUnlockView.swift"; path = "SayPass/Features/Challenges/QuickQuizUnlockView.swift"; sourceTree = SOURCE_ROOT; };
 		9F8D5D18C1B8177543946883 /* CircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CircleView.swift"; path = "SayPass/Features/Circle/CircleView.swift"; sourceTree = SOURCE_ROOT; };
 		9E22BAE91473DD1BA7D5D583 /* OnboardingInteractiveWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingInteractiveWidgets.swift"; path = "SayPass/Features/Onboarding/OnboardingInteractiveWidgets.swift"; sourceTree = SOURCE_ROOT; };
 		7A0EF3BE3EA289CD762EEF79 /* OnboardingMotionKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingMotionKit.swift"; path = "SayPass/Features/Onboarding/OnboardingMotionKit.swift"; sourceTree = SOURCE_ROOT; };
@@ -151,7 +163,9 @@
 		C4C0D64FBA3EC591F3078B67 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "SayPass/Features/Settings/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
 		FC66144B8423FE639269D835 /* ShieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShieldView.swift"; path = "SayPass/Features/Shield/ShieldView.swift"; sourceTree = SOURCE_ROOT; };
 		6622ED6FB6D723AC81BA8718 /* SpeakingStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeakingStudioView.swift"; path = "SayPass/Features/SpeakingStudio/SpeakingStudioView.swift"; sourceTree = SOURCE_ROOT; };
+		6D59A486AD3C5FFD3696E449 /* StreakHeroCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StreakHeroCardView.swift"; path = "SayPass/Features/Today/StreakHeroCardView.swift"; sourceTree = SOURCE_ROOT; };
 		B2104BA87618D4E0FC92F70A /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TodayView.swift"; path = "SayPass/Features/Today/TodayView.swift"; sourceTree = SOURCE_ROOT; };
+		A9E8515E19F3197E2E36A815 /* PhraseVaultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PhraseVaultView.swift"; path = "SayPass/Features/Vault/PhraseVaultView.swift"; sourceTree = SOURCE_ROOT; };
 		F855FE1D55F37F8F7C868CBC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "SayPass/Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
 		6BF99257BEA730EB1B5EB5FA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "SayPass/Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
 		02F46C8BE4AAD096B13B7AF5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "SayPass/Resources/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
@@ -181,6 +195,7 @@
 		6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassActivityAttributes.swift"; path = "Shared/SayPassActivityAttributes.swift"; sourceTree = SOURCE_ROOT; };
 		92891BEBD64B3299F257B5F5 /* SayPassModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassModels.swift"; path = "Shared/SayPassModels.swift"; sourceTree = SOURCE_ROOT; };
 		6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassWidgetSnapshot.swift"; path = "Shared/SayPassWidgetSnapshot.swift"; sourceTree = SOURCE_ROOT; };
+		9581504F7B6796B6CE0BA32F /* UnlockChallengeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "UnlockChallengeModels.swift"; path = "Shared/UnlockChallengeModels.swift"; sourceTree = SOURCE_ROOT; };
 		30A2C39B2DA5D934EBBFC09D /* SayPassShieldModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SayPassShieldModels.swift"; path = "SharedShield/SayPassShieldModels.swift"; sourceTree = SOURCE_ROOT; };
 		B4D5C4CF755002092CD2AC5D /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text; name = "project.yml"; path = "project.yml"; sourceTree = SOURCE_ROOT; };
 		F538CE77CFC6960F3183F9FB /* schema.sql */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.sql; name = "schema.sql"; path = "supabase/schema.sql"; sourceTree = SOURCE_ROOT; };
@@ -322,7 +337,9 @@
 			children = (
 				E2D1E7D7DA6E736BAB0F0907 /* FriendCircleService.swift */,
 				5239395AE8C16E1277E2AB7A /* LiveActivityService.swift */,
+				180B1DE0A0658D467B5A5531 /* NaturalVoiceEngine.swift */,
 				5A8B889DE22A019B8F42C01E /* NotificationService.swift */,
+				8F0A854337BFD166FCCFD3B7 /* PhraseVaultService.swift */,
 				D9415F4B3DEB8083CFF5300C /* ShieldService.swift */,
 				CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */,
 				9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */,
@@ -333,14 +350,25 @@
 		D0AB8191A982B26EFC2B6300 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				504CA8C76F2C1CAB2BF05A07 /* Challenges */,
 				3E71E2EE78EAE449E0E13E53 /* Circle */,
 				B43AA285FCB0767E5B725898 /* Onboarding */,
 				C12E42B2B1B3B8FFDCF5CBD2 /* Settings */,
 				7960DFB82386D81CE5D7C247 /* Shield */,
 				763B25888280029974F9F993 /* SpeakingStudio */,
 				E54CE132AD552B0EA340D73A /* Today */,
+				BCBD231F1E1025330449EF89 /* Vault */,
 			);
 			name = Features;
+			sourceTree = "<group>";
+		};
+		504CA8C76F2C1CAB2BF05A07 /* Challenges */ = {
+			isa = PBXGroup;
+			children = (
+				82EF4F88A7BB7CBA5719867B /* PhraseBuilderUnlockView.swift */,
+				41E8DF3EB59E598975F34197 /* QuickQuizUnlockView.swift */,
+			);
+			name = Challenges;
 			sourceTree = "<group>";
 		};
 		3E71E2EE78EAE449E0E13E53 /* Circle */ = {
@@ -388,9 +416,18 @@
 		E54CE132AD552B0EA340D73A /* Today */ = {
 			isa = PBXGroup;
 			children = (
+				6D59A486AD3C5FFD3696E449 /* StreakHeroCardView.swift */,
 				B2104BA87618D4E0FC92F70A /* TodayView.swift */,
 			);
 			name = Today;
+			sourceTree = "<group>";
+		};
+		BCBD231F1E1025330449EF89 /* Vault */ = {
+			isa = PBXGroup;
+			children = (
+				A9E8515E19F3197E2E36A815 /* PhraseVaultView.swift */,
+			);
+			name = Vault;
 			sourceTree = "<group>";
 		};
 		04B1F2BD23570543C7B0534E /* Resources */ = {
@@ -467,6 +504,7 @@
 				6A2E522F45AE6A198E3C74C2 /* SayPassActivityAttributes.swift */,
 				92891BEBD64B3299F257B5F5 /* SayPassModels.swift */,
 				6EDBB76A86A428DD8A13CD28 /* SayPassWidgetSnapshot.swift */,
+				9581504F7B6796B6CE0BA32F /* UnlockChallengeModels.swift */,
 			);
 			name = Shared;
 			sourceTree = "<group>";
@@ -711,6 +749,7 @@
 				535DE58FD4644D4E095E0B2A,
 				062F1D34A113C266DF95936B,
 				8A4717FE35BD550DAA896D1C,
+				A267F59F2215C5CFBFD40F67,
 				3F8A2C777FFD98367B0A61D6,
 				54F3810797A9F244A7BE5E4D,
 				DB9BBBDE464D33B56C9595E9,
@@ -722,10 +761,14 @@
 				4FACFD38104F2DA0A48B69E7,
 				C855F3BBAC4BBADFF9135B67,
 				30CAB286AFF82C720D58CA6F,
+				43FBB89467E4D9D9D3DDDDB1,
 				00B4C9BAFD6FB64BB3E18769,
+				CB0DB8420F9504A02F3B4B5B,
 				A5B014B72176B25995885FFE,
 				033948B5751C1EF693A6AA31,
 				9B7697BFDA8B4C455698B5FD,
+				2A1ABBCB055E516AEA258F4A,
+				A81146F55456EC4DFFF44736,
 				90A845457FF353BF24EA10AC,
 				810CAF5473EBA3DC4D73BA67,
 				6A9BD259E6319E3760313182,
@@ -733,7 +776,9 @@
 				9E1194758F8A717C23CB61B9,
 				724C00972A661481EF61B1F9,
 				3965C4FFDAF78655489D3B38,
+				52133A252DBE5E1C021F377D,
 				5A7AA2C793C5D21B84928433,
+				EC03451E0C9EED4D95EEF35A,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -747,6 +792,7 @@
 				DDE951291B7754113029A788,
 				75EEED760DAD45E6F8F5784A,
 				91DFFC0168ABD89A4E539FF5,
+				AAF2A241DF5CAEA9EEEC7CE1,
 				ED50D7D6709718DE2DFB7939,
 				6090A9A75C71C72860DC8587,
 				80BF2B56EFF40AC48E0B991F,
