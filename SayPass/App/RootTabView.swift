@@ -24,7 +24,7 @@ public struct RootTabView: View {
                         }
                     }
 
-                    Tab("Circle", systemImage: "person.2", value: AppTab.circle) {
+                    Tab("Friends", systemImage: "person.2", value: AppTab.circle) {
                         NavigationStack {
                             CircleView()
                         }

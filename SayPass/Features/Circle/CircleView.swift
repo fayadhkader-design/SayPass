@@ -525,7 +525,7 @@ public struct CircleView: View {
         NavigationStack {
             Form {
                 Section("Circle Name") {
-                    TextField("e.g., 7 AM Polyglots", text: $newCircleName)
+                    TextField("e.g., Daily Crew", text: $newCircleName)
                         .textInputAutocapitalization(.words)
                 }
 

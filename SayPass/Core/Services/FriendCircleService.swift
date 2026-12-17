@@ -150,9 +150,15 @@ public final class FriendCircleService {
 
     public func loadCircles() {
         if let data = defaults.data(forKey: storageKey),
-           let decoded = try? JSONDecoder().decode([FriendCircle].self, from: data),
+           var decoded = try? JSONDecoder().decode([FriendCircle].self, from: data),
            !decoded.isEmpty {
+            var migrated = false
+            for idx in decoded.indices where decoded[idx].isDemoCircle && decoded[idx].name == "Morning Polyglots" {
+                decoded[idx].name = "Daily Crew"
+                migrated = true
+            }
             circles = decoded
+            if migrated { persist() }
             return
         }
         circles = [Self.makeDemoCircle()]
@@ -329,7 +335,7 @@ public final class FriendCircleService {
         userStreak: Int = 0
     ) -> FriendCircle {
         FriendCircle(
-            name: "Morning Polyglots",
+            name: "Daily Crew",
             inviteCode: "SAY72K",
             groupStreak: 9,
             members: [

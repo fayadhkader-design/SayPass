@@ -58,7 +58,7 @@ public struct SayPassWidgetSnapshot: Codable, Hashable, Sendable {
             totalSpeakingMinutes: 46,
             promptTitle: "Morning Coffee Order",
             shieldedItemCount: 3,
-            circleName: "Morning Polyglots",
+            circleName: "Daily Crew",
             circleUnlockedCount: 2,
             circleMemberCount: 4,
             recentIntensities: [
