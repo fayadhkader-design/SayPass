@@ -41,12 +41,39 @@ public struct SpeakingStudioView: View {
         appState.speechCapture.elapsedSeconds
     }
 
+    private var activeSeconds: Double {
+        appState.speechCapture.activeSpeakingSeconds
+    }
+
+    private var remainingSeconds: Int {
+        max(0, targetSeconds - elapsed)
+    }
+
     private var timeProgress: Double {
-        min(1.0, Double(elapsed) / Double(max(1, targetSeconds)))
+        min(1.0, activeSeconds / Double(max(1, targetSeconds)))
     }
 
     private var reachedTargetTime: Bool {
-        elapsed >= targetSeconds
+        activeSeconds >= Double(targetSeconds)
+    }
+
+    private var dialSubtitle: String {
+        if phase == .evaluating {
+            return "Checking..."
+        }
+        if phase == .ready {
+            return "0 of \(targetSeconds)s spoken"
+        }
+        if reachedTargetTime {
+            return "Target met"
+        }
+        if !appState.speechCapture.hasDetectedSpeech {
+            return "Speak to move dial"
+        }
+        if !appState.speechCapture.isActivelySpeaking {
+            return "Paused · speak"
+        }
+        return "\(max(1, remainingSeconds))s left"
     }
 
     private var primaryAppName: String {
@@ -186,17 +213,15 @@ public struct SpeakingStudioView: View {
             PrecisionStudioDial(
                 status: reachedTargetTime ? .unlocked : .locked,
                 centerPrimary: formatClock(elapsed),
-                centerSecondary: phase == .evaluating
-                    ? "Checking..."
-                    : (reachedTargetTime ? "Target met" : "Target \(formatClock(targetSeconds))"),
-                progress: phase == .ready ? 0.08 : timeProgress,
-                isLiveSpeaking: phase == .recording,
+                centerSecondary: dialSubtitle,
+                progress: phase == .ready ? 0.0 : timeProgress,
+                isLiveSpeaking: phase == .recording && appState.speechCapture.isActivelySpeaking,
                 size: 196
             )
 
             VoiceCadenceWave(
                 levels: appState.speechCapture.meterLevels,
-                isActive: phase == .recording,
+                isActive: phase == .recording && appState.speechCapture.isActivelySpeaking,
                 tint: reachedTargetTime ? SayPassTheme.studioSage : SayPassTheme.studioAmber,
                 maxHeight: 44
             )
@@ -211,12 +236,19 @@ public struct SpeakingStudioView: View {
                 }
                 .padding(.vertical, 8)
             } else if !appState.speechCapture.liveTranscript.isEmpty {
-                Text("\"\(appState.speechCapture.liveTranscript)\"")
-                    .font(.body)
-                    .foregroundStyle(SayPassTheme.studioInk)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-                    .padding(.horizontal, 8)
+                VStack(spacing: 6) {
+                    if phase == .recording && !appState.speechCapture.isActivelySpeaking && !reachedTargetTime {
+                        Text("Dial paused — keep speaking to reach \(targetSeconds)s")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(SayPassTheme.studioAmber)
+                    }
+                    Text("\"\(appState.speechCapture.liveTranscript)\"")
+                        .font(.body)
+                        .foregroundStyle(SayPassTheme.studioInk)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(4)
+                        .padding(.horizontal, 8)
+                }
             } else if let error = appState.speechCapture.errorMessage {
                 Text(error)
                     .font(.footnote)
@@ -224,8 +256,8 @@ public struct SpeakingStudioView: View {
                     .multilineTextAlignment(.center)
             } else {
                 Text(phase == .recording
-                     ? "Listening in \(prompt.language.displayName) — speak naturally."
-                     : "Tap Start Speaking and say the phrases below as you go.")
+                     ? "Dial stays at 0:00 until you start speaking in \(prompt.language.displayName)."
+                     : "Speak for \(targetSeconds)s in \(prompt.language.displayName) to unlock \(primaryAppName).")
                     .font(.footnote)
                     .foregroundStyle(SayPassTheme.studioSecondary)
                     .multilineTextAlignment(.center)
@@ -262,6 +294,24 @@ public struct SpeakingStudioView: View {
                     }
 
                     Spacer()
+
+                    if phase == .ready {
+                        Button {
+                            SayPassHaptics.tap()
+                            appState.pronunciationSpeaker.speak(hint.phrase, language: prompt.language)
+                        } label: {
+                            Image(systemName: "speaker.wave.2")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(SayPassTheme.studioSecondary)
+                                .frame(width: 34, height: 34)
+                                .background(
+                                    Circle()
+                                        .fill(SayPassTheme.studioElevated)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Hear pronunciation of \(hint.phrase)")
+                    }
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -396,12 +446,18 @@ public struct SpeakingStudioView: View {
                 Button {
                     finishAndEvaluate()
                 } label: {
-                    Label("Finish & Check", systemImage: "stop.fill")
+                    Label(
+                        reachedTargetTime
+                            ? "Finish & Unlock \(primaryAppName)"
+                            : "Speak \(max(1, remainingSeconds))s more to unlock",
+                        systemImage: reachedTargetTime ? "lock.open.fill" : "mic.fill"
+                    )
                 }
+                .disabled(!reachedTargetTime)
                 .buttonStyle(
                     SayPassPrimaryButtonStyle(
-                        fill: reachedTargetTime ? SayPassTheme.studioSage : SayPassTheme.studioAmber,
-                        ink: Color(red: 0.07, green: 0.06, blue: 0.05)
+                        fill: reachedTargetTime ? SayPassTheme.studioSage : SayPassTheme.studioElevated,
+                        ink: reachedTargetTime ? Color(red: 0.07, green: 0.06, blue: 0.05) : SayPassTheme.studioSecondary
                     )
                 )
 
