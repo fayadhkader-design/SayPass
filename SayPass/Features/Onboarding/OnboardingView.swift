@@ -159,7 +159,7 @@ public struct OnboardingView: View {
         case 0, 1, 6:
             return false
         case 4:
-            return impulseShieldSlammed
+            return impulseShieldSlammed && warmUpUnlocked
         default:
             return true
         }
@@ -460,6 +460,7 @@ public struct OnboardingView: View {
                             phrase: warmUp.phrase,
                             language: selectedLanguage,
                             liveTranscript: appState.speechCapture.liveTranscript,
+                            isListening: warmUpRecording,
                             forceAllLit: warmUpUnlocked
                         )
 
@@ -727,7 +728,7 @@ public struct OnboardingView: View {
                 )
                 pactDivider
                 synthesisRow(
-                    title: "Morning Polyglots circle · Code SAY72K",
+                    title: "Friend Circle ready · Code SAY72K",
                     completed: synthesisStep >= 3
                 )
             }
@@ -779,26 +780,15 @@ public struct OnboardingView: View {
     // MARK: - Bottom CTA
 
     private var bottomActionArea: some View {
-        VStack(spacing: 8) {
-            if step == 4 && !warmUpUnlocked {
-                Button("Skip warm-up for now") {
-                    goNext()
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(SayPassTheme.textTertiary)
-                .frame(maxWidth: .infinity, minHeight: 44)
-            } else {
-                Button(primaryCTALabel) {
-                    goNext()
-                }
-                .buttonStyle(
-                    SayPassPrimaryButtonStyle(
-                        fill: (step == 4 && warmUpUnlocked) ? SayPassTheme.studioSage : SayPassTheme.studioAmber,
-                        ink: Color(red: 0.07, green: 0.06, blue: 0.05)
-                    )
-                )
-            }
+        Button(primaryCTALabel) {
+            goNext()
         }
+        .buttonStyle(
+            SayPassPrimaryButtonStyle(
+                fill: (step == 4 && warmUpUnlocked) ? SayPassTheme.studioSage : SayPassTheme.studioAmber,
+                ink: Color(red: 0.07, green: 0.06, blue: 0.05)
+            )
+        )
     }
 
     private var primaryCTALabel: String {
@@ -935,7 +925,7 @@ public struct OnboardingView: View {
 
     private func runSynthesisChoreography() {
         synthesisTask?.cancel()
-        if reduceMotion {
+        if synthesisStep >= 3 || reduceMotion {
             synthesisStep = 3
             return
         }
