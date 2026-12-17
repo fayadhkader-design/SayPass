@@ -58,7 +58,7 @@ public struct CircleView: View {
                 .padding(.bottom, 96)
             }
         }
-        .navigationTitle("Circle")
+        .navigationTitle("Friends")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
