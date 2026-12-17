@@ -1,10 +1,12 @@
 import SwiftData
 import SwiftUI
+import UIKit
 
 public struct SettingsView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \DailySessionLog.dateISO, order: .reverse) private var logs: [DailySessionLog]
 
     public init() {}
@@ -39,6 +41,68 @@ public struct SettingsView: View {
 
                 Toggle("Morning reminder", isOn: $prefs.morningReminderEnabled)
                     .tint(SayPassTheme.accent)
+            }
+
+            Section {
+                let voiceInfo = appState.pronunciationSpeaker.activeVoice(for: prefs.targetLanguage)
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Active voice")
+                        Text(voiceInfo.map { "\($0.name) (\($0.language))" } ?? "Default")
+                            .font(.caption)
+                            .foregroundStyle(SayPassTheme.textSecondary)
+                    }
+
+                    Spacer()
+
+                    if let voiceInfo {
+                        Text(voiceInfo.tier.badgeLabel)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(voiceInfo.needsUpgradeHint ? SayPassTheme.accent : SayPassTheme.sage)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(
+                                Capsule(style: .continuous)
+                                    .fill((voiceInfo.needsUpgradeHint ? SayPassTheme.accent : SayPassTheme.sage).opacity(0.14))
+                            )
+                    }
+                }
+
+                Button {
+                    SayPassHaptics.tap()
+                    let sample = prefs.targetLanguage.onboardingWarmUp.phrase
+                    appState.pronunciationSpeaker.speak(
+                        sample,
+                        language: prefs.targetLanguage,
+                        clipID: "warmup-\(prefs.targetLanguage.shortCode.lowercased())"
+                    )
+                } label: {
+                    Label(
+                        appState.pronunciationSpeaker.isSpeaking ? "Playing sample..." : "Preview \(prefs.targetLanguage.displayName) voice",
+                        systemImage: "speaker.wave.2"
+                    )
+                }
+                .foregroundStyle(SayPassTheme.accent)
+
+                if voiceInfo?.needsUpgradeHint ?? true {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Want a more natural voice? In iOS Settings go to Accessibility → Read & Speak → Voices → \(prefs.targetLanguage.displayName) and download an Enhanced or Premium voice.")
+                            .font(.caption)
+                            .foregroundStyle(SayPassTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Button("Open iOS Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(SayPassTheme.accent)
+                    }
+                    .padding(.vertical, 4)
+                }
+            } header: {
+                Text("Pronunciation Voice")
             }
 
             Section("Appearance") {
@@ -108,6 +172,13 @@ public struct SettingsView: View {
             } else {
                 appState.notificationService.cancelMorningReminder()
             }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                appState.pronunciationSpeaker.refreshAvailableVoices()
+            }
+        }
+        .onDisappear {
+            appState.pronunciationSpeaker.stop()
         }
     }
 
@@ -119,6 +190,13 @@ public struct SettingsView: View {
         case "openai": return "OpenAI (\(AppConstants.llmModel))"
         case "gemini": return "Gemini"
         default: return "On-device"
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                appState.pronunciationSpeaker.refreshAvailableVoices()
+            }
+        }
+        .onDisappear {
+            appState.pronunciationSpeaker.stop()
         }
     }
 
