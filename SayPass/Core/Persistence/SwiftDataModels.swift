@@ -191,6 +191,105 @@ public enum StreakCalculator {
         }
         return days
     }
+
+    /// Generates the 7 Monday–Sunday days of the current week for the Home Screen Streak Card.
+    public static func currentWeekDays(
+        from summaries: [SessionDaySummary],
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> [RollingWeekDay] {
+        var mondayCal = calendar
+        mondayCal.firstWeekday = 2 // Monday
+        let todayStart = mondayCal.startOfDay(for: referenceDate)
+        let todayISO = SayPassCalendar.isoDayString(for: todayStart, calendar: mondayCal)
+        let weekday = mondayCal.component(.weekday, from: todayStart)
+        let offsetFromMonday = (weekday + 5) % 7 // Mon=0 ... Sun=6
+        guard let weekStart = mondayCal.date(byAdding: .day, value: -offsetFromMonday, to: todayStart) else {
+            return []
+        }
+
+        let byISO = Dictionary(uniqueKeysWithValues: summaries.map { ($0.dateISO, $0) })
+        let activeStreak = currentStreak(from: summaries, referenceDate: referenceDate, calendar: mondayCal)
+        let hour = mondayCal.component(.hour, from: referenceDate)
+        let letters = ["M", "T", "W", "T", "F", "S", "S"]
+
+        var result: [RollingWeekDay] = []
+        result.reserveCapacity(7)
+
+        for idx in 0..<7 {
+            guard let date = mondayCal.date(byAdding: .day, value: idx, to: weekStart) else { continue }
+            let iso = SayPassCalendar.isoDayString(for: date, calendar: mondayCal)
+            let isToday = (iso == todayISO)
+            let isFuture = date > todayStart
+            let entry = byISO[iso]
+
+            let state: RollingWeekDayState
+            if entry?.status == .unlocked {
+                state = .completed
+            } else if entry?.status == .bypassed {
+                state = .bypassed
+            } else if isToday {
+                state = (activeStreak > 0 && hour >= 18) ? .todayAtRisk : .todayPending
+            } else if isFuture {
+                state = .future
+            } else {
+                state = .missed
+            }
+
+            result.append(RollingWeekDay(
+                dateISO: iso,
+                weekdayLetter: letters[idx],
+                state: state,
+                isToday: isToday
+            ))
+        }
+        return result
+    }
+
+    /// Auto-earned Streak Shields: 1 shield earned per 7 unlocked days (capped at 2 stored).
+    public static func streakShieldProgress(from summaries: [SessionDaySummary]) -> StreakShieldStatus {
+        let totalUnlocked = summaries.filter { $0.status == .unlocked }.count
+        let shields = min(2, totalUnlocked / 7)
+        let remainder = totalUnlocked % 7
+        let daysUntilNext = shields >= 2 ? 0 : (7 - remainder)
+        return StreakShieldStatus(earnedShields: shields, maxShields: 2, daysUntilNextShield: daysUntilNext)
+    }
+}
+
+public enum RollingWeekDayState: Equatable, Hashable, Sendable {
+    case completed
+    case todayPending
+    case todayAtRisk
+    case bypassed
+    case missed
+    case future
+}
+
+public struct RollingWeekDay: Identifiable, Hashable, Sendable {
+    public var id: String { dateISO }
+    public let dateISO: String
+    public let weekdayLetter: String
+    public let state: RollingWeekDayState
+    public let isToday: Bool
+
+    public init(dateISO: String, weekdayLetter: String, state: RollingWeekDayState, isToday: Bool) {
+        self.dateISO = dateISO
+        self.weekdayLetter = weekdayLetter
+        self.state = state
+        self.isToday = isToday
+    }
+}
+
+public struct StreakShieldStatus: Equatable, Hashable, Sendable {
+    public let earnedShields: Int
+    public let maxShields: Int
+    public let daysUntilNextShield: Int
+
+    public init(earnedShields: Int, maxShields: Int, daysUntilNextShield: Int) {
+        self.earnedShields = earnedShields
+        self.maxShields = maxShields
+        self.daysUntilNextShield = daysUntilNextShield
+    }
 }
 
 /// Persistent local user settings backed by the shared App Group defaults.
