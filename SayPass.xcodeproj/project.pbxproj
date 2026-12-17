@@ -29,6 +29,8 @@
 		033948B5751C1EF693A6AA31 /* SpeechCaptureService.swift */ = {isa = PBXBuildFile; fileRef = CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */; };
 		9B7697BFDA8B4C455698B5FD /* SpeechEvaluationService.swift */ = {isa = PBXBuildFile; fileRef = 9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */; };
 		90A845457FF353BF24EA10AC /* CircleView.swift */ = {isa = PBXBuildFile; fileRef = 9F8D5D18C1B8177543946883 /* CircleView.swift */; };
+		810CAF5473EBA3DC4D73BA67 /* OnboardingInteractiveWidgets.swift */ = {isa = PBXBuildFile; fileRef = 9E22BAE91473DD1BA7D5D583 /* OnboardingInteractiveWidgets.swift */; };
+		6A9BD259E6319E3760313182 /* OnboardingMotionKit.swift */ = {isa = PBXBuildFile; fileRef = 7A0EF3BE3EA289CD762EEF79 /* OnboardingMotionKit.swift */; };
 		C19A469B6ABDFD2FF9129130 /* OnboardingView.swift */ = {isa = PBXBuildFile; fileRef = 0CCBC809540F1298693798A1 /* OnboardingView.swift */; };
 		9E1194758F8A717C23CB61B9 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = C4C0D64FBA3EC591F3078B67 /* SettingsView.swift */; };
 		724C00972A661481EF61B1F9 /* ShieldView.swift */ = {isa = PBXBuildFile; fileRef = FC66144B8423FE639269D835 /* ShieldView.swift */; };
@@ -143,6 +145,8 @@
 		CC2CEFA7E3D578352338C396 /* SpeechCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechCaptureService.swift"; path = "SayPass/Core/Services/SpeechCaptureService.swift"; sourceTree = SOURCE_ROOT; };
 		9F754FD1FB31782354A26152 /* SpeechEvaluationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechEvaluationService.swift"; path = "SayPass/Core/Services/SpeechEvaluationService.swift"; sourceTree = SOURCE_ROOT; };
 		9F8D5D18C1B8177543946883 /* CircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CircleView.swift"; path = "SayPass/Features/Circle/CircleView.swift"; sourceTree = SOURCE_ROOT; };
+		9E22BAE91473DD1BA7D5D583 /* OnboardingInteractiveWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingInteractiveWidgets.swift"; path = "SayPass/Features/Onboarding/OnboardingInteractiveWidgets.swift"; sourceTree = SOURCE_ROOT; };
+		7A0EF3BE3EA289CD762EEF79 /* OnboardingMotionKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingMotionKit.swift"; path = "SayPass/Features/Onboarding/OnboardingMotionKit.swift"; sourceTree = SOURCE_ROOT; };
 		0CCBC809540F1298693798A1 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingView.swift"; path = "SayPass/Features/Onboarding/OnboardingView.swift"; sourceTree = SOURCE_ROOT; };
 		C4C0D64FBA3EC591F3078B67 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "SayPass/Features/Settings/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
 		FC66144B8423FE639269D835 /* ShieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShieldView.swift"; path = "SayPass/Features/Shield/ShieldView.swift"; sourceTree = SOURCE_ROOT; };
@@ -350,6 +354,8 @@
 		B43AA285FCB0767E5B725898 /* Onboarding */ = {
 			isa = PBXGroup;
 			children = (
+				9E22BAE91473DD1BA7D5D583 /* OnboardingInteractiveWidgets.swift */,
+				7A0EF3BE3EA289CD762EEF79 /* OnboardingMotionKit.swift */,
 				0CCBC809540F1298693798A1 /* OnboardingView.swift */,
 			);
 			name = Onboarding;
@@ -721,6 +727,8 @@
 				033948B5751C1EF693A6AA31,
 				9B7697BFDA8B4C455698B5FD,
 				90A845457FF353BF24EA10AC,
+				810CAF5473EBA3DC4D73BA67,
+				6A9BD259E6319E3760313182,
 				C19A469B6ABDFD2FF9129130,
 				9E1194758F8A717C23CB61B9,
 				724C00972A661481EF61B1F9,
