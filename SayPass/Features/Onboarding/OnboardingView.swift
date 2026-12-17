@@ -476,24 +476,53 @@ public struct OnboardingView: View {
                             .foregroundStyle(SayPassTheme.studioSecondary)
 
                         if !warmUpUnlocked {
-                            Button {
-                                SayPassHaptics.tap()
-                                appState.pronunciationSpeaker.speak(warmUp.phrase, language: selectedLanguage)
-                            } label: {
-                                Label(
-                                    appState.pronunciationSpeaker.isSpeaking ? "Playing..." : "Hear pronunciation",
-                                    systemImage: "speaker.wave.2"
-                                )
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(SayPassTheme.studioInk)
-                                .padding(.horizontal, 14)
-                                .frame(minHeight: 34)
-                                .background(
-                                    Capsule(style: .continuous)
-                                        .fill(SayPassTheme.studioElevated)
-                                )
+                            HStack(spacing: 8) {
+                                Button {
+                                    SayPassHaptics.tap()
+                                    if warmUpRecording { stopWarmUpSession() }
+                                    appState.pronunciationSpeaker.speak(
+                                        warmUp.phrase,
+                                        language: selectedLanguage,
+                                        clipID: "warmup-\(selectedLanguage.shortCode.lowercased())"
+                                    )
+                                } label: {
+                                    Label(
+                                        appState.pronunciationSpeaker.isSpeaking ? "Playing..." : "Hear it",
+                                        systemImage: "speaker.wave.2"
+                                    )
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(SayPassTheme.studioInk)
+                                    .padding(.horizontal, 14)
+                                    .frame(minHeight: 34)
+                                    .background(
+                                        Capsule(style: .continuous)
+                                            .fill(SayPassTheme.studioElevated)
+                                    )
+                                }
+                                .buttonStyle(SpringTactileButtonStyle())
+
+                                Button {
+                                    SayPassHaptics.tap()
+                                    if warmUpRecording { stopWarmUpSession() }
+                                    appState.pronunciationSpeaker.speak(
+                                        warmUp.phrase,
+                                        language: selectedLanguage,
+                                        clipID: "warmup-\(selectedLanguage.shortCode.lowercased())",
+                                        slow: true
+                                    )
+                                } label: {
+                                    Text("0.8× Slow")
+                                        .font(.caption.weight(.medium).monospacedDigit())
+                                        .foregroundStyle(SayPassTheme.studioSecondary)
+                                        .padding(.horizontal, 12)
+                                        .frame(minHeight: 34)
+                                        .background(
+                                            Capsule(style: .continuous)
+                                                .fill(SayPassTheme.studioElevated.opacity(0.75))
+                                        )
+                                }
+                                .buttonStyle(SpringTactileButtonStyle())
                             }
-                            .buttonStyle(SpringTactileButtonStyle())
                             .padding(.top, 2)
                         }
                     }
