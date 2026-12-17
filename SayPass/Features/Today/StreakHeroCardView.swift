@@ -192,16 +192,16 @@ public struct StreakHeroCardView: View {
     private var statusSubtitle: String {
         if unlockedToday {
             return longestStreak > currentStreak
-                ? "Today locked in · Best \(longestStreak)d"
-                : "Today locked in · Apps open"
+                ? "Today done · Best \(longestStreak)d"
+                : "Today done · Apps open"
         }
         if isAtRiskTonight {
-            return "Unlock before midnight to save streak"
+            return "Unlock before midnight"
         }
         if currentStreak == 0 {
-            return "Finish 1 challenge to ignite Day 1"
+            return "Start Day 1 today"
         }
-        return "Complete today's challenge to keep it alive"
+        return "Keep your streak alive"
     }
 
     private var shieldBadgeLabel: String {
