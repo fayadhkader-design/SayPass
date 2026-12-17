@@ -16,12 +16,17 @@ public enum AppTab: Hashable, Sendable {
 @Observable
 public final class AppState {
     public var selectedTab: AppTab = .today
+    public var selectedUnlockMode: UnlockChallengeMode = .speak
     public var showSpeakingStudio: Bool = false
+    public var showQuizUnlock: Bool = false
+    public var showPhraseBuilderUnlock: Bool = false
+    public var showPhraseVault: Bool = false
     public var showSettingsSheet: Bool = false
 
     public let preferences: UserPreferencesStore
     public let shieldService: ShieldService
     public let circleService: FriendCircleService
+    public let phraseVault: PhraseVaultService
     public let speechCapture: SpeechCaptureService
     public let pronunciationSpeaker: PronunciationSpeaker
     public let clipPlayer: VoiceClipPlayer
@@ -33,6 +38,7 @@ public final class AppState {
         self.preferences = UserPreferencesStore()
         self.shieldService = ShieldService()
         self.circleService = FriendCircleService()
+        self.phraseVault = PhraseVaultService()
         self.speechCapture = SpeechCaptureService()
         self.pronunciationSpeaker = PronunciationSpeaker()
         self.clipPlayer = VoiceClipPlayer()
@@ -73,6 +79,18 @@ public final class AppState {
         if args.contains("-ui-open-studio") {
             preferences.hasCompletedOnboarding = true
             showSpeakingStudio = true
+        }
+        if args.contains("-ui-open-quiz") {
+            preferences.hasCompletedOnboarding = true
+            showQuizUnlock = true
+        }
+        if args.contains("-ui-open-builder") {
+            preferences.hasCompletedOnboarding = true
+            showPhraseBuilderUnlock = true
+        }
+        if args.contains("-ui-open-vault") {
+            preferences.hasCompletedOnboarding = true
+            showPhraseVault = true
         }
     }
     #endif
@@ -145,6 +163,19 @@ public final class AppState {
         await refreshSharedSurfaces(logs: logs)
     }
 
+    public func launchUnlockChallenge(mode: UnlockChallengeMode? = nil) {
+        let chosen = mode ?? selectedUnlockMode
+        selectedUnlockMode = chosen
+        switch chosen {
+        case .speak:
+            showSpeakingStudio = true
+        case .quizSprint:
+            showQuizUnlock = true
+        case .phraseBuilder:
+            showPhraseBuilderUnlock = true
+        }
+    }
+
     public func completeSpeakingUnlock(
         result: EvaluationResult,
         prompt: SpeakingPrompt,
@@ -154,6 +185,8 @@ public final class AppState {
     ) async {
         let iso = todayISO
         let clipFilename = clipURL?.lastPathComponent
+
+        phraseVault.recordSpeakingPrompt(prompt)
 
         upsertLog(
             dateISO: iso,
@@ -191,6 +224,77 @@ public final class AppState {
             streak: streak,
             sharedClip: sharedClip,
             clearClip: !shareToCircle
+        )
+
+        await refreshSharedSurfaces(logs: logs)
+    }
+
+    /// Completes a silent-safe unlock challenge (Quick Quiz Sprint or Build the Phrase),
+    /// lifts today's morning shield, logs the unlock for streaks & heatmap, and syncs the Friend Circle.
+    public func completeChallengeUnlock(
+        mode: UnlockChallengeMode,
+        language: TargetLanguage,
+        tier: FluencyTier,
+        score: Int,
+        clearedPhrases: [VaultPhraseSeed],
+        missedPhrases: [VaultPhraseSeed],
+        summaryTitle: String,
+        modelContext: ModelContext
+    ) async {
+        phraseVault.recordChallengeResults(cleared: clearedPhrases, missed: missedPhrases)
+
+        let syntheticPrompt = SpeakingPrompt(
+            id: "\(mode.rawValue)-\(todayISO)",
+            language: language,
+            tier: tier,
+            title: summaryTitle,
+            scenario: mode.shortSubtitle,
+            settingTag: mode.title,
+            vocabularyHints: [],
+            expectedKeywords: [],
+            sampleResponse: ""
+        )
+
+        let syntheticResult = EvaluationResult(
+            passed: true,
+            score: max(65, min(100, score)),
+            durationSeconds: max(20, clearedPhrases.count * 5),
+            unitCount: clearedPhrases.count,
+            matchedKeywords: clearedPhrases.map(\.phrase),
+            transcript: clearedPhrases.map(\.phrase).joined(separator: " · "),
+            strengthNote: "Cleared \(clearedPhrases.count) \(language.displayName) phrases in \(mode.title).",
+            improvementTip: missedPhrases.isEmpty
+                ? "Perfect run — zero misses."
+                : "Missed phrases were saved to your Phrase Vault for review.",
+            source: .onDevice
+        )
+
+        upsertLog(
+            dateISO: todayISO,
+            language: language,
+            tier: tier,
+            status: .unlocked,
+            prompt: syntheticPrompt,
+            result: syntheticResult,
+            clipFilename: nil,
+            sharedToCircle: false,
+            modelContext: modelContext
+        )
+
+        shieldService.markUnlockedForToday()
+
+        let logs = fetchAllLogs(from: modelContext)
+        let summaries = logs.map {
+            SessionDaySummary(dateISO: $0.dateISO, status: $0.status, durationSeconds: $0.durationSeconds)
+        }
+        let streak = StreakCalculator.currentStreak(from: summaries)
+
+        circleService.syncCurrentUser(
+            displayName: preferences.displayName,
+            language: language,
+            status: .unlocked,
+            streak: streak,
+            clearClip: false
         )
 
         await refreshSharedSurfaces(logs: logs)
