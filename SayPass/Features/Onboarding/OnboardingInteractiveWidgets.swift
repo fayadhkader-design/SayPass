@@ -57,22 +57,22 @@ public struct HapticScrollRuler: View {
                 let width = geo.size.width
                 let tickSpacing = width / CGFloat(stepCount)
 
-                ZStack {
-                    // Baseline hairline
+                ZStack(alignment: .top) {
+                    // Baseline hairline aligned under every tick mark
                     Rectangle()
                         .fill(SayPassTheme.separator)
                         .frame(height: 1)
-                        .offset(y: 12)
+                        .offset(y: 36)
 
-                    // Tick marks
-                    HStack(spacing: 0) {
+                    // Tick marks with uniform 36pt baseline slot so labels align cleanly
+                    HStack(alignment: .bottom, spacing: 0) {
                         ForEach(0...stepCount, id: \.self) { idx in
                             let tickMinutes = minMinutes + idx * stepMinutes
                             let isHour = (tickMinutes % 60 == 0)
                             let isCurrent = (idx == currentStepIndex)
                             let isPassed = (idx <= currentStepIndex)
 
-                            VStack(spacing: 6) {
+                            VStack(spacing: 8) {
                                 Capsule(style: .continuous)
                                     .fill(
                                         isCurrent
@@ -83,6 +83,7 @@ public struct HapticScrollRuler: View {
                                         width: isCurrent ? 3 : (isHour ? 2 : 1.25),
                                         height: isCurrent ? 34 : (isHour ? 22 : 12)
                                     )
+                                    .frame(height: 36, alignment: .bottom)
 
                                 Text(isHour ? "\(tickMinutes / 60)h" : (idx == 0 ? "15m" : ""))
                                     .font(.caption2.monospacedDigit())
