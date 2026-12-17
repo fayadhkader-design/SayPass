@@ -457,56 +457,6 @@ private final class AudioTapBridge: @unchecked Sendable {
     }
 }
 
-/// Native spoken pronunciation preview powered by on-device `AVSpeechSynthesizer`
-/// so learners hear the target phrase naturally before trying it aloud.
-@MainActor
-@Observable
-public final class PronunciationSpeaker: NSObject, AVSpeechSynthesizerDelegate {
-    public private(set) var isSpeaking = false
-    private let synthesizer = AVSpeechSynthesizer()
-
-    public override init() {
-        super.init()
-        synthesizer.delegate = self
-    }
-
-    public func speak(_ text: String, language: TargetLanguage, rate: Float = 0.44) {
-        stop()
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-            try session.setActive(true)
-        } catch {
-            // Continue silently if session busy
-        }
-
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: language.speechLocaleIdentifier)
-        utterance.rate = rate
-        isSpeaking = true
-        synthesizer.speak(utterance)
-    }
-
-    public func stop() {
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
-        }
-        isSpeaking = false
-    }
-
-    nonisolated public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor [weak self] in
-            self?.isSpeaking = false
-        }
-    }
-
-    nonisolated public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor [weak self] in
-            self?.isSpeaking = false
-        }
-    }
-}
-
 /// Simple local audio clip playback manager for replaying your own pass or a friend's shared clip.
 @MainActor
 @Observable
