@@ -433,6 +433,22 @@ public struct SpeakingStudioView: View {
                 }
                 .buttonStyle(SayPassPrimaryButtonStyle(fill: SayPassTheme.studioAmber, ink: Color(red: 0.07, green: 0.06, blue: 0.05)))
 
+                Button {
+                    SayPassHaptics.tap()
+                    appState.pronunciationSpeaker.stop()
+                    dismiss()
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(240))
+                        appState.launchUnlockChallenge(mode: .quizSprint)
+                    }
+                } label: {
+                    Text("In a quiet place? Switch to Quick Quiz")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(SayPassTheme.studioSecondary)
+                        .frame(minHeight: 38)
+                }
+                .buttonStyle(.plain)
+
                 #if targetEnvironment(simulator)
                 Button {
                     runSimulatorDemoSpeak()
