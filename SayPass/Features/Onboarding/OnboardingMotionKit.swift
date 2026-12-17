@@ -291,14 +291,22 @@ public struct KaraokePhraseView: View {
     public let phrase: String
     public let language: TargetLanguage
     public let liveTranscript: String
+    public let isListening: Bool
     public let forceAllLit: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(phrase: String, language: TargetLanguage, liveTranscript: String, forceAllLit: Bool = false) {
+    public init(
+        phrase: String,
+        language: TargetLanguage,
+        liveTranscript: String,
+        isListening: Bool = false,
+        forceAllLit: Bool = false
+    ) {
         self.phrase = phrase
         self.language = language
         self.liveTranscript = liveTranscript
+        self.isListening = isListening
         self.forceAllLit = forceAllLit
     }
 
@@ -343,7 +351,9 @@ public struct KaraokePhraseView: View {
                     .foregroundStyle(
                         forceAllLit
                             ? SayPassTheme.studioSage
-                            : (lit ? SayPassTheme.studioAmber : SayPassTheme.studioInk.opacity(0.45))
+                            : (lit
+                                ? SayPassTheme.studioAmber
+                                : (isListening ? SayPassTheme.studioInk.opacity(0.42) : SayPassTheme.studioInk))
                     )
                     .scaleEffect(lit && !reduceMotion ? 1.06 : 1.0)
                     .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.65), value: lit)
