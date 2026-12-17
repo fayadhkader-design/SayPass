@@ -27,6 +27,9 @@ public final class SpeechCaptureService {
     public private(set) var isRecording = false
     public private(set) var isStarting = false
     public private(set) var elapsedSeconds: Int = 0
+    public private(set) var activeSpeakingSeconds: Double = 0
+    public private(set) var isActivelySpeaking = false
+    public private(set) var hasDetectedSpeech = false
     public private(set) var liveTranscript: String = ""
     public private(set) var meterLevels: [CGFloat] = Array(repeating: 0.14, count: 28)
     public private(set) var latestClipURL: URL?
@@ -38,10 +41,12 @@ public final class SpeechCaptureService {
     private var recognitionTask: SFSpeechRecognitionTask?
     private var tapBridge: AudioTapBridge?
     private var elapsedTimer: Timer?
-    private var startedAt: Date?
     private var recordingFileURL: URL?
     private var isAudioSessionActive = false
     private var activeSessionID = UUID()
+    private var lastVoiceActivityAt: Date?
+    private var lastTranscriptGrowthAt: Date?
+    private var lastTranscriptCharCount: Int = 0
     private var interruptionObserver: NSObjectProtocol?
     private var configChangeObserver: NSObjectProtocol?
 
@@ -163,6 +168,12 @@ public final class SpeechCaptureService {
             Task { @MainActor [weak self] in
                 guard let self, self.activeSessionID == sessionID else { return }
                 if let text, !text.isEmpty {
+                    let trimmedCount = text.trimmingCharacters(in: .whitespacesAndNewlines).count
+                    if trimmedCount > self.lastTranscriptCharCount {
+                        self.lastTranscriptCharCount = trimmedCount
+                        self.lastTranscriptGrowthAt = .now
+                        self.hasDetectedSpeech = true
+                    }
                     self.liveTranscript = text
                 }
                 if isFinal || (errDesc != nil && !self.isRecording) {
@@ -194,14 +205,19 @@ public final class SpeechCaptureService {
         self.recordingFileURL = clipURL
         self.liveTranscript = ""
         self.elapsedSeconds = 0
-        self.startedAt = .now
+        self.activeSpeakingSeconds = 0
+        self.isActivelySpeaking = false
+        self.hasDetectedSpeech = false
+        self.lastVoiceActivityAt = nil
+        self.lastTranscriptGrowthAt = nil
+        self.lastTranscriptCharCount = 0
         self.isRecording = true
         self.meterLevels = Array(repeating: 0.14, count: 28)
 
-        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, let startedAt = self.startedAt, self.isRecording else { return }
-                self.elapsedSeconds = max(0, Int(Date.now.timeIntervalSince(startedAt)))
+                guard let self, self.isRecording else { return }
+                self.tickActiveSpeechClock(delta: 0.1)
             }
         }
         RunLoop.main.add(timer, forMode: .common)
@@ -212,18 +228,13 @@ public final class SpeechCaptureService {
 
     @discardableResult
     public func stopRecording(discardClip: Bool = false) -> (transcript: String, durationSeconds: Int, clipURL: URL?) {
-        let finalDuration: Int
-        if let startedAt {
-            finalDuration = max(elapsedSeconds, Int(Date.now.timeIntervalSince(startedAt)))
-        } else {
-            finalDuration = elapsedSeconds
-        }
+        let finalDuration = Int(activeSpeakingSeconds.rounded(.down))
 
         activeSessionID = UUID()
         elapsedTimer?.invalidate()
         elapsedTimer = nil
-        startedAt = nil
         isRecording = false
+        isActivelySpeaking = false
 
         // 1. Stop tap writes and close audio file under lock before detaching audio graph
         let wroteAudioFile = tapBridge?.stopAndClose() ?? false
@@ -266,6 +277,12 @@ public final class SpeechCaptureService {
         stopRecording(discardClip: true)
         liveTranscript = ""
         elapsedSeconds = 0
+        activeSpeakingSeconds = 0
+        isActivelySpeaking = false
+        hasDetectedSpeech = false
+        lastVoiceActivityAt = nil
+        lastTranscriptGrowthAt = nil
+        lastTranscriptCharCount = 0
         errorMessage = nil
     }
 
@@ -275,7 +292,11 @@ public final class SpeechCaptureService {
 
     public func setDemoTranscript(_ text: String, elapsed: Int) {
         liveTranscript = text
-        elapsedSeconds = elapsed
+        let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        hasDetectedSpeech = hasText
+        isActivelySpeaking = hasText
+        activeSpeakingSeconds = Double(max(0, elapsed))
+        elapsedSeconds = max(0, elapsed)
     }
 
     // MARK: - Nonisolated Objective-C Bridges (Zero Swift 6 MainActor Traps)
@@ -334,9 +355,32 @@ public final class SpeechCaptureService {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
+    private func tickActiveSpeechClock(delta: Double) {
+        let now = Date.now
+        let freshTranscript = lastTranscriptGrowthAt.map { now.timeIntervalSince($0) <= 1.45 } ?? false
+        let sustainedVoiceWithTranscript =
+            hasDetectedSpeech &&
+            (lastVoiceActivityAt.map { now.timeIntervalSince($0) <= 0.85 } ?? false) &&
+            (lastTranscriptGrowthAt.map { now.timeIntervalSince($0) <= 3.0 } ?? false)
+
+        let speakingNow = hasDetectedSpeech && (freshTranscript || sustainedVoiceWithTranscript)
+        isActivelySpeaking = speakingNow
+
+        if speakingNow {
+            activeSpeakingSeconds += delta
+            let wholeSeconds = Int(activeSpeakingSeconds.rounded(.down))
+            if wholeSeconds != elapsedSeconds {
+                elapsedSeconds = wholeSeconds
+            }
+        }
+    }
+
     private func pushMeterLevel(_ level: CGFloat) {
         guard level.isFinite else { return }
         let clamped = min(max(level, 0.10), 1.0)
+        if clamped >= 0.25 {
+            lastVoiceActivityAt = .now
+        }
         if meterLevels.count >= 28 {
             meterLevels.removeFirst()
         }
