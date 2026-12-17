@@ -172,6 +172,7 @@ public struct SettingsView: View {
             } else {
                 appState.notificationService.cancelMorningReminder()
             }
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 appState.pronunciationSpeaker.refreshAvailableVoices()
@@ -190,13 +191,6 @@ public struct SettingsView: View {
         case "openai": return "OpenAI (\(AppConstants.llmModel))"
         case "gemini": return "Gemini"
         default: return "On-device"
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                appState.pronunciationSpeaker.refreshAvailableVoices()
-            }
-        }
-        .onDisappear {
-            appState.pronunciationSpeaker.stop()
         }
     }
 
