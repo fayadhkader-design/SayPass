@@ -222,7 +222,7 @@ public final class PronunciationSpeaker: NSObject, AVSpeechSynthesizerDelegate, 
         refreshAvailableVoices()
 
         voicesObserver = NotificationCenter.default.addObserver(
-            forName: AVSpeechSynthesisVoice.availableVoicesDidChangeNotification,
+            forName: AVSpeechSynthesizer.availableVoicesDidChangeNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
