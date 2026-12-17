@@ -13,7 +13,7 @@ DEVELOPMENT_TEAM =
 
 // Marketing & Build Versions
 MARKETING_VERSION = 1.0.0
-CURRENT_PROJECT_VERSION = 3
+CURRENT_PROJECT_VERSION = 4
 
 // Optional runtime keys (overridden via gitignored Config/Secrets.xcconfig)
 // NOTE: In .xcconfig files, write URLs with /$()/ so "//" is not treated as a comment:
