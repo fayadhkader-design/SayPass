@@ -17,6 +17,7 @@ public struct SpeakingStudioView: View {
     @State private var recordedClipURL: URL?
     @State private var shareClipToCircle: Bool = false
     @State private var demoTask: Task<Void, Never>?
+    @State private var startRecordingTask: Task<Void, Never>?
     @State private var isSimulatingDemo = false
     @State private var didHapticTargetHit = false
     @State private var litHintIDs: Set<String> = []
@@ -106,7 +107,9 @@ public struct SpeakingStudioView: View {
         }
         .onDisappear {
             demoTask?.cancel()
-            if phase == .recording {
+            startRecordingTask?.cancel()
+            appState.pronunciationSpeaker.stop()
+            if phase == .recording || appState.speechCapture.isRecording || appState.speechCapture.isStarting {
                 appState.speechCapture.stopRecording(discardClip: true)
             }
         }
@@ -456,12 +459,19 @@ public struct SpeakingStudioView: View {
     // MARK: - Actions
 
     private func startLiveRecording() {
+        guard startRecordingTask == nil, !appState.speechCapture.isStarting else { return }
         SayPassHaptics.medium()
+        appState.pronunciationSpeaker.stop()
         isSimulatingDemo = false
         didHapticTargetHit = false
         litHintIDs = []
-        Task {
-            let started = await appState.speechCapture.startRecording(for: prompt.language)
+        startRecordingTask = Task { @MainActor in
+            defer { startRecordingTask = nil }
+            let started = await appState.speechCapture.startRecording(for: prompt.language, saveClip: true)
+            guard !Task.isCancelled else {
+                if started { appState.speechCapture.stopRecording(discardClip: true) }
+                return
+            }
             if started {
                 phase = .recording
             }
@@ -484,8 +494,8 @@ public struct SpeakingStudioView: View {
         demoTask = Task { @MainActor in
             let steps = 16
             for idx in 1...steps {
-                if Task.isCancelled { return }
                 try? await Task.sleep(for: .milliseconds(160))
+                guard !Task.isCancelled, phase == .recording else { return }
                 let ratio = Double(idx) / Double(steps)
                 let simulatedSec = Int((Double(demoDuration) * ratio).rounded())
                 let displayText: String
@@ -499,6 +509,7 @@ public struct SpeakingStudioView: View {
                 appState.speechCapture.setDemoTranscript(displayText, elapsed: simulatedSec)
                 appState.speechCapture.pushSimulatedMeter(level: CGFloat.random(in: 0.35...0.95))
             }
+            guard !Task.isCancelled, phase == .recording else { return }
             finishAndEvaluate()
         }
     }

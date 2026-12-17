@@ -154,6 +154,22 @@ public final class ShieldService {
     }
 
     public func syncMorningSchedule() {
+        if isPreviewMode {
+            guard config.isMorningLockEnabled else {
+                SayPassShieldStateStore.isShieldEngaged = false
+                isShieldEngaged = false
+                isScheduleActive = false
+                return
+            }
+            isScheduleActive = true
+            let today = SayPassCalendar.isoDayString()
+            if config.statusForDateISO(today) == .locked {
+                SayPassShieldStateStore.isShieldEngaged = true
+                isShieldEngaged = true
+            }
+            return
+        }
+
         activityCenter.stopMonitoring([.saypassMorningLock])
 
         guard config.isMorningLockEnabled else {
@@ -174,15 +190,6 @@ public final class ShieldService {
             repeats: true
         )
 
-        if isPreviewMode {
-            isScheduleActive = true
-            let today = SayPassCalendar.isoDayString()
-            if config.statusForDateISO(today) == .locked {
-                SayPassShieldStateStore.isShieldEngaged = true
-                isShieldEngaged = true
-            }
-            return
-        }
         guard isAuthorized, !selectionSummary.isEmpty else {
             isScheduleActive = false
             return
