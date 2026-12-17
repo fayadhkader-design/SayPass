@@ -62,7 +62,7 @@ public struct OnDeviceSpeechEvaluator: SpeechEvaluating, Sendable {
             matchedKeywordCount: matchedKeywords.count
         )
 
-        let durationFloor = max(8, Int((Double(targetSeconds) * 0.65).rounded()))
+        let durationFloor = targetSeconds
         let durationRatio = min(1.0, Double(durationSeconds) / Double(max(1, targetSeconds)))
         let lexicalRatio = min(1.0, Double(unitCount) / Double(max(1, minUnits)))
         let keywordTarget = max(1, min(3, prompt.expectedKeywords.count))
@@ -74,9 +74,7 @@ public struct OnDeviceSpeechEvaluator: SpeechEvaluating, Sendable {
         }
         let clampedScore = max(0, min(100, rawScore))
 
-        let metLengthAndTime =
-            (unitCount >= minUnits && durationSeconds >= durationFloor) ||
-            (unitCount >= Int((Double(minUnits) * 1.35).rounded()) && durationSeconds >= 8)
+        let metLengthAndTime = (unitCount >= minUnits && durationSeconds >= durationFloor)
 
         let passed = targetLanguageValid && metLengthAndTime && clampedScore >= 62
 
